@@ -217,7 +217,7 @@ public class CorderController {
     public ResponseEntity<Map<String,Object>> getJhLog(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
         try{
-            List<Orders> Loglist = cordersService.getJhLog(orders);
+            Map<String, Object> Loglist = cordersService.getJhLog(orders);
             if(Loglist != null){
                 response.put("success",true);
                 response.put("message","查询成功");
@@ -287,6 +287,51 @@ public class CorderController {
             response.put("success",false);
             response.put("message",e.getMessage());
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
+        }
+    }
+    //查询C单拣货后台实时进度
+    @PostMapping("/getJhMainView")
+    public ResponseEntity<Map<String,Object>> getJhMainView(@RequestBody Orders orders){
+        Map<String,Object> res = new HashMap<>();
+        try{
+            Map<String,Object> result = cordersService.getJhMainView(orders);
+            if(result != null){
+                res.put("success",true);
+                res.put("message","查询成功");
+                res.put("data",result);
+                return new ResponseEntity<>(res,HttpStatus.OK);
+            }else{
+                res.put("success",false);
+                res.put("message","查询失败");
+                return new ResponseEntity<>(res,HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+            res.put("success",false);
+            res.put("message",e.getMessage());
+            return new ResponseEntity<>(res,HttpStatus.BAD_REQUEST);
+        }
+    }
+    @GetMapping("/getRepackInfo")
+    public ResponseEntity<Map<String,Object>> getRepackInfo(@RequestParam("sku") String sku){
+        Map<String,Object> res = new HashMap<>();
+        try{
+            List<Orders> result = cordersService.getRepackInfo(sku);
+            if(result != null){
+                res.put("success",true);
+                res.put("message","查询成功");
+                res.put("data",result);
+                return new ResponseEntity<>(res,HttpStatus.OK);
+            }else{
+                res.put("success",false);
+                res.put("message","查询失败");
+                return new ResponseEntity<>(res,HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+            res.put("success",false);
+            res.put("message",e.getMessage());
+            return new ResponseEntity<>(res,HttpStatus.BAD_REQUEST);
         }
     }
 

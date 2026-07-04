@@ -1,18 +1,19 @@
 package org.example.repository;
 
 import org.example.model.Orders;
+import org.example.model.Packing;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Repository
 public class ordersRepository {
@@ -336,12 +337,26 @@ public class ordersRepository {
             return null;
         }
     }
+    //查询拣货视图
     public List<Orders> checkworkView(Orders orders){
-        String sql = "SELECT * FROM work_logs_view ORDER BY createTime desc  ";
+        StringBuilder sql = new StringBuilder("SELECT * FROM work_logs_view where 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if(orders.getWorkRemark() != null && !orders.getWorkRemark().isEmpty()){
+            sql.append(" and person = ? ");
+            params.add(orders.getWorkRemark());
+        }
+        if(orders.getCreateTime() != null && !orders.getCreateTime().isEmpty()){
+            sql.append(" and createTime between ? and ? ");
+            params.add(orders.getCreateTime());
+            params.add(orders.getStatusTime());
+        }
+
+        sql.append("ORDER BY createTime desc");
 
         try{
             return jdbcTemplate.query(
-                    sql,
+                    sql.toString(),
                     (rs,rowNum) -> {
                         Orders o = new Orders();
                         o.setLogsId(rs.getLong("logs_id"));
@@ -354,7 +369,7 @@ public class ordersRepository {
                         o.setCreateTime(rs.getString("createTime"));
                         o.setProductNum(rs.getLong("productNum"));
                         return o;
-                    }
+                    },params.toArray()
             );
 
 
@@ -555,641 +570,82 @@ public class ordersRepository {
         });
     }
 
-    //入库
-    //storage是上传的数据
-//    public int insertStorage(Storage storage){
-//        // 先查询该订单是否已存在
-//        String selectSql = "SELECT * FROM orders_table WHERE orders = ? AND disable = '未结单'";
-//        try {
-//            //查询结果映射为一个storage对象
-//            //queryForObject，这个方法期望返回一条且仅有一条记录。如果查询结果为空（0条）或者多于一条，就会抛出异常
-//            //existingStorage已存在的库存表的记录
-//            List<Storage> existingStorage = jdbcTemplate.query(selectSql, new Object[]{storage.getOrders()},
-//                (rs, rowNum) -> {
-//                    Storage s = new Storage();
-//                    s.setId(rs.getLong("logs_id"));
-//                    s.setOrders(rs.getString("orders"));
-//                    s.setUrgent(rs.getString("urgent"));
-//                    s.setStatus(rs.getString("status"));
-//                    s.setDisable(rs.getString("disable"));
-//                    s.setComplete(rs.getString("complete"));
-//                    return s;
-//                });
-//
-//
-//            if(existingStorage.isEmpty()){
-//                    throw new RuntimeException("查无此订单,请检查单号和工作是否输入错误");
-//            }else{
-//                //订单存在情况
-//                //阶段入库完成，更新状态
-//                String stperson = storage.getPerson();
-//                String stComplete = storage.getComplete();
-//                String updataStstusSql = "update orders_table set status = ? where orders = ?";
-//                if(stComplete.equals( "已完成") && stperson.equals("拣货")){
-//                    jdbcTemplate.update(updataStstusSql,"拣货已完成",storage.getOrders());
-//                }else if(stComplete.equals( "已完成") && stperson.equals("质检")){
-//                    jdbcTemplate.update(updataStstusSql,"质检已完成",storage.getOrders());
-//                }else if(stComplete.equals( "已完成") && stperson.equals("打包")){
-//                    jdbcTemplate.update(updataStstusSql,"打包已完成",storage.getOrders());
-//                }else if(stComplete.equals( "已完成") && stperson.equals("压包")){
-//                    jdbcTemplate.update(updataStstusSql,"待压包",storage.getOrders());
-//                }
-//
-//                    //查询库位登记表的记录，无记录直接插入，有记录累加数量
-//                   String stocksql = "select * from stock_table where logs_id = ? and storage = ? and person = ?";
-//                   List<Stock> existStock = jdbcTemplate.query(stocksql, new Object[]{existingStorage.get(0).getId(),storage.getStorage1(),storage.getPerson()},
-//                           (rs,rowNum)->{
-//                               Stock s = new Stock();
-//                               s.setLogsId(rs.getLong("logs_id"));
-//                               s.setStorage(rs.getString("storage"));
-//                               s.setNumber(rs.getString("number"));
-//                               s.setPerson(rs.getString("person"));
-//                               return s;
-//                           });
-//                   if(existStock.isEmpty()){
-//                        //没有此库位 直接插入
-//                       String insertStockSql = "insert into stock_table (logs_id,storage,number,person) values (?,?,?,?)";
-//                       return jdbcTemplate.update(insertStockSql,
-//                               existingStorage.get(0).getId(),
-//                               storage.getStorage1(),
-//                               storage.getNumber1(),
-//                               storage.getPerson());
-//                   }else{
-//                       //有此库位 累加数量
-//                       String[] oldParts = existStock.get(0).getNumber().split("/");
-//                       String[] newParts = storage.getNumber1().split("/");
-//                       if(oldParts.length != 2 || newParts.length != 2){
-//                           throw new RuntimeException("数量异常");
-//                       }else{
-//                           int oldBoard = Integer.parseInt(oldParts[0]);
-//                           int oldBox = Integer.parseInt(oldParts[1]);
-//                           int newBoard = Integer.parseInt(newParts[0]);
-//                           int newBox = Integer.parseInt(newParts[1]);
-//                           try{
-//                               String newNumber = (oldBoard + newBoard) + "/" + (oldBox + newBox);
-//                               String addStockql = "update stock_table set number = ? where logs_id = ? and storage = ? and person = ?";
-//                               return jdbcTemplate.update(addStockql, newNumber, existStock.get(0).getLogsId(),storage.getStorage1(),storage.getPerson());
-//                           }catch (RuntimeException e){
-//                               throw e;
-//                           }
-//
-//                       }
-//                   }
-//
-//
-//            }
-//        } catch (RuntimeException e){
-//                throw e;
-//        }
-//    }
+    //查询商品名称
+    public Orders getSkuName(Orders orders) {
+        String sql = "select * from sku_table where sku = ? limit 1";
 
+        List<Orders> list = jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Orders o = new Orders();
+            o.setShopName(rs.getString("shop_name"));
+            return o;
+        }, orders.getSku());
 
+        return list.isEmpty() ? null : list.get(0);
+    }
 
-    //条件查询所有订单
-//    public List<Storage> checkStorageAll(Storage storage) {
-//        StringBuilder sql = new StringBuilder("SELECT * FROM orders_stock_view WHERE 1=1");
-//        List<Object> parms = new java.util.ArrayList<>();
-//        if(storage.getOrders() != null && !storage.getOrders().trim().isEmpty()) {
-//            sql.append(" AND orders LIKE ?");
-//            parms.add("%"+storage.getOrders()+"%");
-//        }
-//        if(storage.getStatus() != null && !storage.getStatus().trim().isEmpty()) {
-//            sql.append(" AND status LIKE ?");
-//            parms.add("%" + storage.getStatus() + "%");
-//        }
-//
-//        if(storage.getDisable() != null && !storage.getDisable().trim().isEmpty()){
-//            sql.append(" AND disable LIKE ?");
-//            parms.add("%"+storage.getDisable()+"%");
-//        }
-//        if(storage.getUrgent() != null && !storage.getUrgent().trim().isEmpty()){
-//            sql.append(" AND urgent LIKE ?");
-//            parms.add("%"+storage.getUrgent()+"%");
-//        }
-//        if(storage.getPerson() != null && !storage.getPerson().trim().isEmpty()){
-//            sql.append(" AND persons LIKE ?");
-//            parms.add("%"+storage.getPerson()+"%");
-//        }
-//        try{
-//            return jdbcTemplate.query(
-//                    sql.toString(),
-//                    (rs, rowNum) -> {
-//                        Storage s = new Storage();
-//                        s.setId(rs.getLong("logs_id"));
-//                        s.setOrders(rs.getString("orders"));
-//                        s.setUrgent(rs.getString("urgent"));
-//                        s.setDisable(rs.getString("disable"));
-//                        s.setStatus(rs.getString("status"));
-//                        s.setSize(rs.getString("size"));
-//                        s.setRemark(rs.getString("remark"));
-//                        s.setPerson(rs.getString("persons"));
-//                        s.setStorage1(rs.getString("storage_info"));
-//
-//                        return s;
-//                    },
-//                    parms.toArray()
-//            );
-//        }catch (Exception e){
-//            throw new RuntimeException(e.getMessage());
-//        }
-//
-//    }
+    public int commitFace(String person){
+        String sql = "insert into face_table (person) values(?)";
+        return jdbcTemplate.update(sql,person);
+    }
+    public int addRepackInfo(Orders orders){
+        String sql = "insert into repack_table (order_no,sku,shopping,person,create_time,all_num) values(?,?,?,?,?,?)";
+        return jdbcTemplate.update(sql,orders.getOrderNo(),orders.getSku(),orders.getShopping(),orders.getPerson(),orders.getCreateTime(),orders.getAllNum());
+    }
 
+    public List<Packing> validateSku(Packing packing){
+        String sql = "select * from packing_sku_to_name_table where sku = ?";
+        return jdbcTemplate.query(sql,new Object[]{packing.getSku()},(rs,row)->{
+            Packing p = new Packing();
+            p.setSkuName(rs.getString("sku_name"));
+            return p;
+        });
+    }
+    public List<Packing> getOrderList(Packing packing){
+        String sql = "select * from packing_order_table where sku = ?";
+        return jdbcTemplate.query(sql,new Object[]{packing.getSku()},(rs,row)-> {
+            Packing p = new Packing();
+            p.setSku(rs.getString("sku"));
+            p.setSkuNumber(rs.getInt("sku_number"));
+            return p;
+        });
+    }
 
-    //设置备注
-//    public int changeRemark(List<Storage> storagelist,String remark) {
-//        String sql = "UPDATE storage_table_2 SET remark = ? WHERE orders = ? ";
-//        // 使用批量更新
-//        int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//            @Override
-//            public void setValues(PreparedStatement ps, int i) throws java.sql.SQLException {
-//                Storage storage = storagelist.get(i);
-//                ps.setString(1, remark);
-//                ps.setString(2, storage.getOrders());
-//            }
-//
-//            @Override
-//            public int getBatchSize() {
-//                return storagelist.size();
-//            }
-//        });
-//
-//        // 返回成功更新的记录数
-//        int successCount = 0;
-//        for (int result : results) {
-//            if (result > 0) {
-//                successCount++;
-//            }
-//        }
-//        System.out.println("批量备注完成，成功更新: " + successCount + " 条记录");
-//        return successCount;
-//    }
-//
-//    //改变订单号
-//    public int changeOrders(Integer logs_id,String changeorders){
-//        String updateSql = "update storage_table_2 set orders = ? where logs_id = ?";
-//        return jdbcTemplate.update(updateSql,changeorders,logs_id);
-//    }
+    public boolean insertPackList(List<Packing> packingList,String boxCode){
+        String sql = "insert into packing_order_table (box_code,sku,sku_number,total_weight,create_time,complete) values(?,?,?,?,?,?)";
+        return jdbcTemplate.update(sql,boxCode,packingList.get(0).getSku(),packingList.get(0).getSkuNumber(),packingList.get(0).getTotalWeight(),new Date(),1) > 0;
+    }
+    public Map<String,Object> pdaPackSkuRecord(Packing packing,int offset){
+        StringBuilder sql = new StringBuilder("select * from packing_order_view where complete = 1 ");
+        StringBuilder countSql = new StringBuilder("select count(*) from packing_order_view where complete = 1 ");
+        List<Object> params = new ArrayList<>();
+        List<Object> countParams = new ArrayList<>();
 
+        if(packing.getSku() != null && !packing.getSku().equals("")){
+            sql.append(" and sku = ?");
+            countSql.append(" and sku = ?");
+            params.add(packing.getSku());
+            countParams.add(packing.getSku());
+        }
 
-//移库
-//    //移库
-//    public int moveStorage(Storage storage){
-//        // 参数校验
-//        if (storage.getOrders() == null || storage.getOrders().isEmpty()) {
-//            throw new IllegalArgumentException("orders 不能为空");
-//        }
-//        if (storage.getTransit() == null || storage.getTransit().isEmpty()) {
-//            throw new IllegalArgumentException("transit 不能为空");
-//        }
-//        if (storage.getNumber1() == null || storage.getNumber1().trim().isEmpty()) {
-//            throw new IllegalArgumentException("number1 不能为空");
-//        }
-//        if (storage.getStorage1() == null || storage.getStorage1().isEmpty()) {
-//            throw new IllegalArgumentException("storage1 不能为空");
-//        }
-//
-//        // 查询现有记录
-//        String selectSql = "SELECT * FROM storage_table WHERE orders = ?";
-//        Storage existing = jdbcTemplate.queryForObject(selectSql, new Object[]{storage.getOrders()}, (rs, rowNum) -> {
-//            Storage s = new Storage();
-//            s.setOrders(rs.getString("orders"));
-//            s.setUrgent(rs.getString("urgent"));
-//            s.setStatus(rs.getString("status"));
-//            s.setDisable(rs.getString("disable"));
-//            s.setStorage1(rs.getString("storage1"));
-//            s.setNumber1(rs.getString("number1"));
-//
-//            return s;
-//        });
-//
-//        // 找到来源库位所在列
-//        try{
-//            String sourceStorageName = storage.getTransit();// 源库位名
-//            String moveQty = storage.getNumber1();// 移动板箱数
-//            String sourceNumberCol;
-//            String oldNumber;
-//            if (sourceStorageName.equals(existing.getStorage1())) {
-//                sourceNumberCol = "number1";
-//                oldNumber =subStringNumbers(existing.getNumber1(),moveQty);
-//
-//            } else {
-//                throw new IllegalArgumentException("未找到来源库位: " + sourceStorageName);
-//            }
-//            String updateOldSql = "UPDATE storage_table SET " + sourceNumberCol + " = ?"  + " WHERE orders = ?";
-//            updateStorage(existing, storage);
-//            jdbcTemplate.update(updateOldSql, oldNumber, storage.getOrders());
-//            setNull(existing);
-//            return 1;
-//
-//        }catch (Exception e){
-//            throw new RuntimeException(e.getMessage());
-//        }
-//    }
-    //条件查询所有订单
-//    // 字符串数量累加工具方法
-//    private String addStringNumbers(String existing, String newValue) {
-//        if (existing == null || existing.trim().isEmpty()) {
-//            return newValue;
-//        }
-//        if (newValue == null || newValue.trim().isEmpty()) {
-//            return existing;
-//        }
-//
-//        try {
-//            // 解析格式 "1/3" -> 板数=1, 箱数=3
-//            String[] existingParts = existing.split("/");
-//            String[] newParts = newValue.split("/");
-//
-//            if (existingParts.length == 2 && newParts.length == 2) {
-//                int existingPlates = Integer.parseInt(existingParts[0]);
-//                int existingBoxes = Integer.parseInt(existingParts[1]);
-//                int newPlates = Integer.parseInt(newParts[0]);
-//                int newBoxes = Integer.parseInt(newParts[1]);
-//
-//                // 累加
-//                int totalPlates = existingPlates + newPlates;
-//                int totalBoxes = existingBoxes + newBoxes;
-//
-//                return totalPlates + "/" + totalBoxes;
-//            } else {
-//                return existing + "+" + newValue;
-//            }
-//        } catch (NumberFormatException e) {
-//            // 解析失败，直接拼接
-//            return existing + "+" + newValue;
-//        }
-//    }
-//    // 移库库位数量相减
-//    private String subStringNumbers(String existing, String newvalue){
-//        if(existing == null || existing.trim().isEmpty()){
-//            throw  new RuntimeException("板箱数不能为空");
-//        }
-//        if (newvalue == null || newvalue.trim().isEmpty()) {
-//            throw  new RuntimeException("板箱数不能为空");
-//        }
-//        String[] existParts = existing.split("/");
-//        String[] newParts = newvalue.split("/");
-//        try{
-//            if(existParts.length == 2 && newParts.length == 2) {
-//                int existPlates = Integer.parseInt(existParts[0]);
-//                int existBoxes = Integer.parseInt(existParts[1]);
-//                int newPlates = Integer.parseInt(newParts[0]);
-//                int newBoxes = Integer.parseInt(newParts[1]);
-//
-//                if (existPlates > newPlates && existBoxes > newBoxes) {
-//                    int totalPlates = existPlates - newPlates;
-//                    int totalBoxes = existBoxes - newBoxes;
-//                    return totalPlates + "/" + totalBoxes;
-//                } else if (existPlates == newPlates && existBoxes == newBoxes) {
-//                    return "0/0";
-//                } else {
-//                    throw new RuntimeException("移库数量超过原库位数量");
-//                }
-//            }else{
-//                throw new RuntimeException("数据格式不正确");
-//            }
-//        }catch(RuntimeException e){
-//            throw new RuntimeException("移库数量超过原库位数量");
-//        }
-//
-//    }
-//    //相同库位叠加方法
-//    private int updateStorage(Storage existing, Storage newData) {
-//       return 1;
-//
-//    }
-//    //查询库位订单,移库用
-//    public List<Storage> checkStorage(Storage storage) {
-//        String sql = "select * from storage_table where orders = ?";
-//        return jdbcTemplate.query(sql, new Object[]{storage.getOrders()},
-//            (rs, rowNum) -> {
-//                Storage s = new Storage();
-//                s.setOrders(rs.getString("orders"));
-//                s.setStorage1(rs.getString("storage1"));
-//                s.setNumber1(rs.getString("number1"));
-//
-//                return s;
-//            });
-//    }
+        sql.append(" order by packing_order_id limit ?,?");
+        params.add(offset);
+        params.add(packing.getPageSize());
 
-//    //库存为0，设置为空
-//    public int setNull(Storage storage){
-//        return 1;
-//
-//    }
-//订单加急
-//public int setUrgent(List<Storage> storageList){
-//    String sql = "UPDATE storage_table_2 SET urgent = 'true' WHERE orders = ?";
-//    int[] results = jdbcTemplate.batchUpdate(sql,new org.springframework.jdbc.core.BatchPreparedStatementSetter(){
-//        @Override
-//        public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//            Storage storage = storageList.get(i);
-//            ps.setString(1, storage.getOrders());
-//        }
-//        @Override
-//        public int getBatchSize() {
-//            return storageList.size();
-//        }
-//    });
-//    int succees = 0;
-//    for(int result : results){
-//        if( result > 0){
-//            succees++;
-//        }
-//    }
-//    return succees;
-//
-//};
+        Map<String,Object> map = new HashMap<>();
+        List<Packing> list = jdbcTemplate.query(sql.toString(),params.toArray(),(rs,row)-> {
+            Packing p = new Packing();
+            p.setBoxCode(rs.getString("box_code"));
+            p.setSku(rs.getString("sku"));
+            p.setSkuName(rs.getString("sku_name"));
+            p.setSkuNumber(rs.getInt("sku_number"));
+            p.setTotalWeight(rs.getDouble("total_weight"));
+            p.setCreateTime(rs.getString("create_time"));
+            return p;
+        });
+        int total = jdbcTemplate.queryForObject(countSql.toString(),countParams.toArray(),Integer.class);
+        map.put("list",list);
+        map.put("total",total);
+        return map;
 
-
-
-//派单操作
-
-
-//    //改变规模
-//    public int setSize(List<Storage> storagelist,String size) {
-//
-//        String sql = "UPDATE storage_table_2 SET size = ? WHERE orders = ? ";
-//
-//
-//        // 使用批量更新
-//        int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//            @Override
-//            public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                Storage storage = storagelist.get(i);
-//                ps.setString(1, size);
-//                ps.setString(2, storage.getOrders());
-//            }
-//
-//            @Override
-//            public int getBatchSize() {
-//                return storagelist.size();
-//            }
-//        });
-//
-//        // 返回成功更新的记录数
-//        int successCount = 0;
-//        for (int result : results) {
-//            if (result > 0) {
-//                successCount++;
-//            }
-//        }
-//        System.out.println("批量派单完成，成功更新: " + successCount + " 条记录");
-//        return successCount;
-//    }
-//
-//
-//    //拣货完成
-//    public int jhComplete(List<Storage> storagelist) {
-//
-//        String sql = "UPDATE storage_table_2 SET status = ? WHERE orders = ?" + " AND status = '拣货未完成' ";
-//        try{
-//            // 使用批量更新
-//            int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//                @Override
-//                public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                    Storage storage = storagelist.get(i);
-//                    ps.setString(1, "拣货已完成");
-//                    ps.setString(2, storage.getOrders());
-//                }
-//                @Override
-//                public int getBatchSize() {
-//                    return storagelist.size();
-//                }
-//            });
-//            // 返回成功更新的记录数
-//            int successCount = 0;
-//            for (int result : results) {
-//                if (result > 0) {
-//                    successCount++;
-//                }
-//            }
-//            System.out.println("批量完成，成功更新: " + successCount + " 条记录");
-//            return successCount;
-//        }catch (RuntimeException e){
-//            throw new RuntimeException("是否到压包环节");
-//        }
-//
-//    }
-//    //质检派单
-//    public int toQc(List<Storage> storagelist,String dispatcher) {
-//
-//        String sql = "UPDATE storage_table_2 SET status = ? WHERE orders = ? AND (status = '拣货已完成' OR status = '质检-自有' OR status = '质检-佰新')";
-//
-//
-//        // 使用批量更新
-//        int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//            @Override
-//            public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                Storage storage = storagelist.get(i);
-//                ps.setString(1, dispatcher);
-//                ps.setString(2, storage.getOrders());
-//            }
-//
-//            @Override
-//            public int getBatchSize() {
-//                return storagelist.size();
-//            }
-//        });
-//
-//        // 返回成功更新的记录数
-//        int successCount = 0;
-//        for (int result : results) {
-//            if (result > 0) {
-//                successCount++;
-//            }
-//        }
-//        System.out.println("批量派单完成，成功更新: " + successCount + " 条记录");
-//        return successCount;
-//    }
-//    //质检完成
-//    public int  qcComplete(List<Storage> storagelist) {
-//
-//        String sql = "UPDATE storage_table_2 SET status = ?  WHERE orders = ? AND (status = '质检-佰新' OR status = '质检-自有')";
-//        try{
-//            int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//                @Override
-//                public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                    Storage storage = storagelist.get(i);
-//                    ps.setString(1, "待压包");
-//                    ps.setString(2, storage.getOrders());
-//                }
-//
-//                @Override
-//                public int getBatchSize() {
-//                    return storagelist.size();
-//                }
-//            });
-//            // 返回成功更新的记录数
-//            int successCount = 0;
-//            for (int result : results) {
-//                if (result > 0) {
-//                    successCount++;
-//                }
-//            }
-//            System.out.println("批量完成，成功更新: " + successCount + " 条记录");
-//            return successCount;
-//        }catch (Exception e){
-//            throw  new RuntimeException(e.getMessage());
-//        }
-//        // 使用批量更新
-//
-//    }
-//    //压包派单
-//    public int  toZip(List<Storage> storagelist) {
-//
-//        String sql = "UPDATE storage_table_2 SET status = ? WHERE orders = ? AND status = '待压包'";
-//        try{
-//            // 使用批量更新
-//            int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//                @Override
-//                public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                    Storage storage = storagelist.get(i);
-//                    ps.setString(1, "压包中");
-//                    ps.setString(2, storage.getOrders());
-//                }
-//
-//                @Override
-//                public int getBatchSize() {
-//                    return storagelist.size();
-//                }
-//            });
-//            // 返回成功更新的记录数
-//            int successCount = 0;
-//            for (int result : results) {
-//                if (result > 0) {
-//                    successCount++;
-//                }
-//            }
-//            System.out.println("批量完成，成功更新: " + successCount + " 条记录");
-//            return successCount;
-//        } catch (RuntimeException e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//    }
-//    //压包完成
-//    public int zipComplete(List<Storage> storagelist) {
-//
-//        String sql = "UPDATE storage_table_2 SET status = ? WHERE orders = ?" + " AND status = '压包中' ";
-//        try{
-//            // 使用批量更新
-//            int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//                @Override
-//                public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                    Storage storage = storagelist.get(i);
-//                    ps.setString(1, "待打包");
-//                    ps.setString(2, storage.getOrders());
-//                }
-//                @Override
-//                public int getBatchSize() {
-//                    return storagelist.size();
-//                }
-//            });
-//            // 返回成功更新的记录数
-//            int successCount = 0;
-//            for (int result : results) {
-//                if (result > 0) {
-//                    successCount++;
-//                }
-//            }
-//            System.out.println("批量完成，成功更新: " + successCount + " 条记录");
-//            return successCount;
-//        }catch (RuntimeException e){
-//            throw new RuntimeException("是否到压包环节");
-//        }
-//
-//    }
-//
-//    //打包派单
-//    public int toPackage(List<Storage> storagelist) {
-//
-//        String sql = "UPDATE storage_table_2 SET status = ? WHERE orders = ?" + " AND status = '待打包' ";
-//
-//            // 使用批量更新
-//            int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//                @Override
-//                public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                    Storage storage = storagelist.get(i);
-//                    ps.setString(1, "打包中");
-//                    ps.setString(2, storage.getOrders());
-//                }
-//
-//                @Override
-//                public int getBatchSize() {
-//                    return storagelist.size();
-//                }
-//            });
-//            // 返回成功更新的记录数
-//            int successCount = 0;
-//            for (int result : results) {
-//                if (result > 0) {
-//                    successCount++;
-//                }
-//            }
-//            System.out.println("批量完成，成功更新: " + successCount + " 条记录");
-//            return successCount;
-//
-//    }
-//    //打包完成
-//    public int packComplete(List<Storage> storagelist) {
-//
-//        String sql = "UPDATE storage_table_2 SET status = ? WHERE orders = ?" + " AND status = '打包中' ";
-//
-//        // 使用批量更新
-//        int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//            @Override
-//            public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                Storage storage = storagelist.get(i);
-//                ps.setString(1, "待发货");
-//                ps.setString(2, storage.getOrders());
-//            }
-//
-//            @Override
-//            public int getBatchSize() {
-//                return storagelist.size();
-//            }
-//        });
-//
-//        // 返回成功更新的记录数
-//        int successCount = 0;
-//        for (int result : results) {
-//            if (result > 0) {
-//                successCount++;
-//            }
-//        }
-//        System.out.println("批量完成，成功更新: " + successCount + " 条记录");
-//        return successCount;
-//    }
-//    //发货
-//    public int outstock(List<Storage> storagelist) {
-//
-//        String sql = "UPDATE storage_table_2 SET disable = ? WHERE orders = ?" + " AND status = '待发货' ";
-//
-//        // 使用批量更新
-//        int[] results = jdbcTemplate.batchUpdate(sql, new org.springframework.jdbc.core.BatchPreparedStatementSetter() {
-//            @Override
-//            public void setValues(java.sql.PreparedStatement ps, int i) throws java.sql.SQLException {
-//                Storage storage = storagelist.get(i);
-//                ps.setString(1, "结单");
-//                ps.setString(2, storage.getOrders());
-//            }
-//
-//            @Override
-//            public int getBatchSize() {
-//                return storagelist.size();
-//            }
-//        });
-//
-//        // 返回成功更新的记录数
-//        int successCount = 0;
-//        for (int result : results) {
-//            if (result > 0) {
-//                successCount++;
-//            }
-//        }
-//        System.out.println("批量完成，成功更新: " + successCount + " 条记录");
-//        return successCount;
-//    }
+    }
 }

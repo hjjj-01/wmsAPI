@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 
 @Service
@@ -43,11 +44,19 @@ public class CordersServiceImpl implements CordersService {
         int result = cordersRepository.lackGoods(orders);
         return result >0;
     }
-    public List<Orders> getJhLog(Orders orders){
-        return cordersRepository.getJhLog(orders);
+    public Map<String, Object> getJhLog(Orders orders){
+        int offset = (int) ((orders.getPageNum() - 1) * orders.getPageSize());
+        return cordersRepository.getJhLog(orders,offset);
     }
     public List<Orders> checkSkuStorage(Orders orders){
         return cordersRepository.checkSkuStorage(orders);
+    }
+    public Map<String, Object> getJhMainView(Orders orders){
+        int offset = (int) ((orders.getPageNum() - 1) * orders.getPageSize());
+        return cordersRepository.getJhMainView(orders,offset);
+    }
+    public List<Orders> getRepackInfo(String sku){
+        return cordersRepository.getRepackInfo(sku);
     }
 
 }

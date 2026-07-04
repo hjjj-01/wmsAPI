@@ -2,6 +2,10 @@ package org.example.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+
+
+import org.example.model.SkuItem;
 
 public class Orders {
     private Long logs_id;
@@ -27,6 +31,30 @@ public class Orders {
     private String urgent;
     private String shopName;
     private String workRemark;
+    private String companyId;
+    private String companyShort;
+    private String companyShortEn;
+    private Long pageNum;
+    private Long pageSize;
+    private String badReason;
+    private List<SkuItem> skuItems;
+    private String commitType;
+    private Integer allNum;
+    private Integer uncompleteNum;
+    private Integer isrepairNum;
+    private Integer unrepairNum;
+    private String programName;
+    private String badorderNo;
+    private String completeTime;
+    private String shopping;
+
+    public String getShopping() {
+        return shopping;
+    }
+
+    public void setShopping(String shopping) {
+        this.shopping = shopping;
+    }
 
     public Long getLogsId(){
         return logs_id;
@@ -166,7 +194,84 @@ public class Orders {
     public void setWorkRemark(String workRemark) {
         this.workRemark = workRemark;
     }
-    
+    public String getCompanyId() {
+        return companyId;
+    }
+    public void setCompanyId(String companyId) {
+        this.companyId = companyId;
+    }
+    public String getCompanyShort() {
+        return companyShort;
+    }
+    public void setCompanyShort(String companyShort) {
+        this.companyShort = companyShort;
+    }
+    public Long getPageNum() {
+        return pageNum;
+    }
+    public void setPageNum(Long pageNum) {
+        this.pageNum = pageNum;
+    }
+    public Long getPageSize() {
+        return pageSize;
+    }
+    public void setPageSize(Long pageSize) {
+        this.pageSize = pageSize;
+    }
+    public String getBadReason() {
+        return badReason;
+    }
+    public void setBadReason(String badReason) {
+        this.badReason = badReason;
+    }
+    public List<SkuItem> getSkuItems() {
+        return skuItems;
+    }
+    public void setSkuItems(List<SkuItem> skuItems) {
+        this.skuItems = skuItems;
+    }
+    public String getCommitType(){
+        return commitType;
+    }
+    public void setCommitType(String commitType) {
+        this.commitType = commitType;
+    }
+    public void setAllNum(Integer allNum){
+        this.allNum = allNum;
+    }
+    public Integer getAllNum(){
+        return allNum;
+    }
+    public Integer getUncompleteNum(){return uncompleteNum;}
+    public void setUncompleteNum(Integer uncompleteNum){this.uncompleteNum = uncompleteNum;}
+    public Integer getIsrepairNum(){return isrepairNum;}
+    public void setIsrepairNum(Integer isrepairNum){this.isrepairNum = isrepairNum;}
+    public Integer getUnrepairNum(){return unrepairNum;}
+    public void setUnrepairNum(Integer unrepairNum){this.unrepairNum = unrepairNum;}
+    public String getProgramName(){return programName;}
+    public void setProgramName(String programName){this.programName = programName;}
+    public String getCompanyShortEn(){return companyShortEn;}
+    public void setCompanyShortEn(String companyShortEn){this.companyShortEn = companyShortEn;}
+    public String getBadorderNo(){return badorderNo;}
+    public void setBadorderNo(String badorderNo){this.badorderNo = badorderNo;}
+    public String getCompleteTime(){return completeTime;}
+    public void setCompleteTime(String completeTime){this.completeTime = completeTime;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     @Override
     public String toString() {
         return "Orders{" +

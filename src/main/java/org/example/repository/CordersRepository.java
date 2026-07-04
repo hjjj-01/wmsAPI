@@ -5,11 +5,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class CordersRepository {
@@ -104,23 +107,41 @@ public class CordersRepository {
         }
     }
     //查询拣货日志
-    public List<Orders> getJhLog(Orders orders){
-        String sql = "select * from jh_logs_view";
-        try{
-            return jdbcTemplate.query(sql,(rs, rowNum) -> {
-                Orders orders1 = new Orders();
-                orders1.setSku(rs.getString("sku"));
-                orders1.setStorage(rs.getString("storage"));
-                orders1.setProductNum(rs.getLong("productNum"));
-                orders1.setStatusTime(rs.getString("statusTime"));
-                orders1.setPersonJH(rs.getString("personJH"));
-                orders1.setCstyle(rs.getString("cstyle"));
-                return orders1;
-            });
-        }catch (Exception e){
-            e.printStackTrace();
-            return null;
-        }
+    public Map<String, Object> getJhLog(Orders orders, Integer offset) {
+        StringBuilder sql = new StringBuilder("select * from jh_logs_view where 1=1 ");
+        StringBuilder countsql = new StringBuilder("select count(*) from jh_logs_view where 1=1 ");
+        List<Object> params = new ArrayList<>();
+        List<Object> countparams = new ArrayList<>();
+
+        // 可以在这里添加查询条件（如果需要的话）
+        // if (orders.getSku() != null && !orders.getSku().isEmpty()) {
+        //     sql.append(" and sku = ? ");
+        //     countsql.append(" and sku = ? ");
+        //     params.add(orders.getSku());
+        //     countparams.add(orders.getSku());
+        // }
+
+        sql.append(" limit ?, ? ");
+        params.add(offset);
+        params.add(orders.getPageSize());
+
+        List<Orders> ordersList = jdbcTemplate.query(sql.toString(), (rs, rowNum) -> {
+            Orders orders1 = new Orders();
+            orders1.setSku(rs.getString("sku"));
+            orders1.setStorage(rs.getString("storage"));
+            orders1.setProductNum(rs.getLong("productNum"));
+            orders1.setStatusTime(rs.getString("statusTime"));
+            orders1.setPersonJH(rs.getString("personJH"));
+            orders1.setCstyle(rs.getString("cstyle"));
+            return orders1;
+        }, params.toArray());
+
+        int total = jdbcTemplate.queryForObject(countsql.toString(), countparams.toArray(), Integer.class);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("ordersList", ordersList);
+        result.put("total", total);
+        return result;
     }
     //库位查询
     public List<Orders> checkSkuStorage(Orders orders){
@@ -232,4 +253,60 @@ public class CordersRepository {
             return 0;
         }
     }
+    //查询C单拣货补货报表
+    public Map<String,Object> getJhMainView(Orders orders, Integer offset){
+        StringBuilder sql = new StringBuilder("select * from btoc_main_view where 1=1 ");
+        StringBuilder countsql = new StringBuilder("select count(*) from btoc_main_view where 1=1 ");
+        List<Object> params = new ArrayList<>();
+        List<Object> countparams = new ArrayList<>();
+
+        if(orders.getPersonJH() != null && !orders.getPersonJH().isEmpty()){
+            sql.append(" and personJH = ? ");
+            countsql.append(" and personJH = ? ");
+            params.add(orders.getPersonJH());
+            countparams.add(orders.getPersonJH());
+        }
+        if(orders.getCreateTime() != null && !orders.getCreateTime().isEmpty()){
+            sql.append(" and createTime > ? and createTime < ? ");
+            countsql.append(" and createTime > ? and createTime < ? ");
+            params.add(orders.getCreateTime());
+            params.add(orders.getStatusTime());
+            countparams.add(orders.getCreateTime());
+            countparams.add(orders.getStatusTime());
+        }
+        sql.append(" limit ?,? ");
+        params.add(offset);
+        params.add(orders.getPageSize());
+
+        List<Orders> ordersList = jdbcTemplate.query(sql.toString(), (rs, rowNum) -> {
+            Orders order = new Orders();
+            order.setSku(rs.getString("sku"));
+            order.setPersonJH(rs.getString("personJH"));
+            order.setProductNum(rs.getLong("startNum"));
+            order.setCreateTime(rs.getString("createTime"));
+            order.setStatusTime(rs.getString("statusTime"));
+            order.setCompleteTime(rs.getString("completeTime"));
+            order.setCstyle(rs.getString("cstyle"));
+            order.setComplete(rs.getString("complete"));
+            return order;
+        },params.toArray());
+
+        int total = jdbcTemplate.queryForObject(countsql.toString(), countparams.toArray(), Integer.class);
+        Map<String,Object> result = new HashMap<>();
+        result.put("ordersList",ordersList);
+        result.put("total",total);
+        return result;
+    }
+
+    /// /////////查询预包sku信息
+    public List<Orders> getRepackInfo(String sku){
+        String sql = "select * from sku_table where sku = ?";
+        return jdbcTemplate.query(sql, new Object[]{sku}, (rs, rowNum) -> {
+            Orders order = new Orders();
+            order.setShopName(rs.getString("shop_name"));
+            return order;
+        });
+    }
+
+
 }

@@ -1,18 +1,24 @@
 package org.example.service.impl;
 
 import org.example.model.Orders;
+import org.example.model.Packing;
 import org.example.repository.ordersRepository;
+import org.example.service.BatchNoService;
 import org.example.service.ordersService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 
 @Service
 public class ordersServiceImpl implements ordersService {
     @Autowired
     private ordersRepository ordersRepository;
+    @Autowired
+    private BatchNoService batchNoService;
 
     @Override //添加进库位
     public int addOrders(List<Orders> ordersList) {
@@ -83,70 +89,44 @@ public class ordersServiceImpl implements ordersService {
     public List<Orders> getEmployee(){
         return ordersRepository.getEmployee();
     }
+    public Orders getSkuName(Orders orders){
+        return ordersRepository.getSkuName(orders);
+    }
 
-//    @Override
-//    public List<Storage> checkStorageAll(Storage storage) {
-//        return storageRepository.checkStorageAll(storage);
-//    }
-//
-//    public boolean changeOrders(Integer logs_id,String changeorders) {
-//        int AffectRow = storageRepository.changeOrders(logs_id,changeorders);
-//        return AffectRow >0;
-//    }
-//
-//    public boolean changeRemark(List<Storage> storagelist,String remark) {
-//        int AffectRow = storageRepository.changeRemark(storagelist,remark);
-//        return AffectRow >0;
-//    }
+    public boolean commitFace(String person){
+        int AffectRow = ordersRepository.commitFace(person);
+        return AffectRow>0;
+    }
+    public boolean addRepackInfo(Orders orders){
+        return ordersRepository.addRepackInfo(orders) > 0;
+    }
+    public String validateSku(Packing packing){
+        List<Packing> getOrderList =  ordersRepository.getOrderList(packing);
+        List<Packing> packingList =  ordersRepository.validateSku(packing);
+        if(getOrderList.toArray().length>0){
+            if(packingList.toArray().length>0){
+                return packingList.get(0).getSkuName()+"，上一箱"+getOrderList.get(0).getSkuNumber()+"件";
+            }else{
+                return "该SKU不存在";
+            }
+        }else{
+            if(packingList.toArray().length>0){
+                return packingList.get(0).getSkuName();
+            }else{
+                return "该SKU不存在";
+            }
+        }
 
-//    @Override
-//    public List<Storage> checkStorage(Storage storage) {
-//       return storageRepository.checkStorage(storage);
-//    }
-//    public boolean moveStorage(Storage storage) {
-//        int AffectRow = storageRepository.moveStorage(storage);
-//        return AffectRow >0;
-//    }
-//    public boolean toQc(List<Storage> storagelist,String dispatcher) {
-//        int affectedRowCount = storageRepository.toQc(storagelist,dispatcher);
-//        return affectedRowCount > 0;
-//    }
-//    public boolean setSize(List<Storage> storagelist,String size) {
-//        int affectedRowCount = storageRepository.setSize(storagelist,size);
-//        return affectedRowCount > 0;
-//    }
-//    public boolean qcComplete(List<Storage> storagelist) {
-//        int AffectRow = storageRepository.qcComplete(storagelist);
-//        return AffectRow >0;
-//    }
-//    public boolean toZip(List<Storage> storagelist) {
-//        int AffectRow = storageRepository.toZip(storagelist);
-//        return AffectRow >0;
-//    }
-//    public boolean zipComplete(List<Storage> storagelist) {
-//        int AffectRow = storageRepository.zipComplete(storagelist);
-//        return AffectRow >0;
-//    }
-//    public boolean jhComplete(List<Storage> storagelist) {
-//        int AffectRow = storageRepository.jhComplete(storagelist);
-//        return AffectRow >0;
-//    }
-//    public boolean toPackage(List<Storage> storagelist) {
-//        int AffectRow = storageRepository.toPackage(storagelist);
-//        return AffectRow >0;
-//    }
-//    public boolean packComplete(List<Storage> storagelist) {
-//        int AffectRow = storageRepository.packComplete(storagelist);
-//        return AffectRow >0;
-//    }
-//    public boolean outstock(List<Storage> storagelist) {
-//        int AffectRow = storageRepository.outstock(storagelist);
-//        return AffectRow >0;
-//    }
-//
-//public boolean setUrgent(List<Storage> storageList) {
-//    int AffectRow = storageRepository.setUrgent(storageList);
-//    return AffectRow >0;
-//}
+    };
+    public String commitPackSku(List<Packing> packingList){
+        String boxCode = batchNoService.PackBoxBatchNo();
+        ordersRepository.insertPackList(packingList,boxCode);
+        return boxCode;
+    }
+    public Map<String,Object> pdaPackSkuRecord(Packing packing){
+        int offset = (packing.getPageNum()-1)*packing.getPageSize();
+        return ordersRepository.pdaPackSkuRecord(packing,offset);
+    }
+
 
 }

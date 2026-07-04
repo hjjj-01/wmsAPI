@@ -1,8 +1,10 @@
 package org.example.service;
 
 import org.example.model.Orders;
+import org.example.model.Packing;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ordersService {
     public int addOrders(List<Orders> ordersList);
@@ -21,6 +23,12 @@ public interface ordersService {
     public boolean cancelOrders(List<Orders> orders);
     public boolean completeWork(List<Orders> orders);
     public List<Orders> getEmployee();
+    public Orders getSkuName(Orders orders);
+    public boolean commitFace(String person);
+    public boolean addRepackInfo(Orders orders);
+    public String validateSku(Packing packing);
+    public String commitPackSku(List<Packing> packingList);
+    public Map<String,Object> pdaPackSkuRecord(Packing packing);
 
 
 
