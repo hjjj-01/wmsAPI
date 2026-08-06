@@ -75,4 +75,17 @@ public class TuningWave {
     public void setTuningWaveCode(String tuningWaveCode) {
         this.tuningWaveCode = tuningWaveCode;
     }
+
+    @Override
+    public String toString() {
+        return "TuningWave{" +
+                "tuningWaveCode='" + tuningWaveCode + '\'' +
+                ", ticketNumber='" + ticketNumber + '\'' +
+                ", accessories=" + accessories +
+                ", boxCount='" + boxCount + '\'' +
+                ", Operator='" + Operator + '\'' +
+                ", pageNum=" + pageNum +
+                ", pageSize=" + pageSize +
+                '}';
+    }
 }

@@ -24,6 +24,8 @@ public class AccessoriesService {
     }
     @Autowired
     private BatchNoService batchNoService;
+    @Autowired
+    private FeiShuPushService feiShuPushService;
 
     public String searchCode(String flName) {
         return accessoriesRepository.searchCode(flName);
@@ -65,6 +67,9 @@ public class AccessoriesService {
     public Map<String,Object> selectFlDetailList(Accessories accessories){
         Integer offset = (accessories.getPageNum()-1) * accessories.getPageSize();
         return accessoriesRepository.selectFlDetailList(offset,accessories);
+    }
+    public Map<String,Object> selectFlDetailListStockTask(Accessories accessories){
+        return accessoriesRepository.selectFlDetailListStockTask(accessories);
     }
     public boolean addFlDetail(Accessories accessories){
         accessories.setFlCode("FL"+batchNoService.flBatchNo());
@@ -292,7 +297,7 @@ public class AccessoriesService {
         return accessoriesRepository.getStorageOrderDetail(accessories);
     }
     public boolean completeToZT(Accessories accessories){
-        return accessoriesRepository.completeToZT(accessories) > 0;
+        return accessoriesRepository.completeToZT(accessories,3) > 0;
     }
     public List<Accessories> getNoToZT(){
         return accessoriesRepository.getNoToZT();
@@ -315,8 +320,13 @@ public class AccessoriesService {
     }
     @Transactional
     public boolean addSourceOrder(OriginOrder originOrder){
-        int source_id = accessoriesRepository.insertSourceOrder(originOrder);
-        return accessoriesRepository.insertSourceOrderDetail(originOrder,source_id) > 0;
+        int result = accessoriesRepository.selectSourceOrder(originOrder);
+        if(result > 0){
+            throw new RuntimeException("该订单已存在！");
+        }else {
+            int source_id = accessoriesRepository.insertSourceOrder(originOrder);
+            return accessoriesRepository.insertSourceOrderDetail(originOrder,source_id) > 0;
+        }
     }
     public Map<String,Object> getSourceOrderList(OriginOrder originOrder){
         int offset = (originOrder.getPageNum() - 1) * originOrder.getPageSize();
@@ -348,11 +358,9 @@ public class AccessoriesService {
     //验证可用库存（按库位维度返回，保留 storage_code 信息）
     @Transactional
     public List<Accessories> validateStock(List<Accessories> accessoriesList) {
-
         if (accessoriesList == null || accessoriesList.isEmpty()) {
             return new ArrayList<>();
         }
-
         // 1. 提取所有 flCode 并去重
         List<String> flCodes = accessoriesList.stream()
                 .map(Accessories::getFlCode)
@@ -479,6 +487,10 @@ public class AccessoriesService {
     //拣货完成上传
     @Transactional
     public boolean submitPickingItem(Accessories accessories){
+        Integer complete = accessoriesRepository.selectDetailCompleteForUpdate(accessories.getId());
+        if (complete != null && complete == 1) {
+            throw new RuntimeException("此记录已下架，请刷新看看"); // 已经下架过，不再扣库存/写流水/覆盖记录
+        }
         //获取库位id
         List<Accessories> storageList = accessoriesRepository.getStorageList(accessories);
         int storage_id = storageList.get(0).getId();
@@ -792,7 +804,8 @@ public class AccessoriesService {
     public boolean voidPickingOrder(OriginOrder originOrder){
         accessoriesRepository.deletePickingOrder(originOrder);//禁用拣货单
         List<Accessories> detailList = accessoriesRepository.getPickingOrderDetailList(originOrder);
-        return accessoriesRepository.shelvingPickingOrderDetail(detailList);
+        accessoriesRepository.updateOutOrderDetail(originOrder,detailList);//回退来源单详细是否生成拣货单状态
+        return accessoriesRepository.shelvingPickingOrderDetail(detailList);//释放占用库存
     }
     /**
      * 重新分配库位：为 storage_code=null 的拣货明细重新分配库位并占用库存
@@ -870,6 +883,45 @@ public class AccessoriesService {
         }else{
             return accessoriesRepository.updateOriginDetail(accessories,flCode) > 0;
         }
+    }
+
+    public boolean editSourceOrderDetail(Accessories accessories){
+        return accessoriesRepository.editSourceOrderDetail(accessories) > 0;
+    }
+
+    @Transactional
+    public boolean deleteOutbound(Accessories accessories){
+        accessoriesRepository.updateOriginIsOut(accessories);
+        return accessoriesRepository.deleteOutbound(accessories) > 0;
+    }
+
+    @Transactional
+    public boolean partialComplete(List<Accessories> accessories){
+        accessoriesRepository.updatePartialComplete(accessories);
+        return accessoriesRepository.completeToZT(accessories.get(0),4) > 0;
+    }
+
+    public Map<String,Object> getStockTakeList(Accessories accessories){
+        int offset = (accessories.getPageNum() - 1) * accessories.getPageSize();
+        return accessoriesRepository.getStockTakeList(accessories,offset);
+    }
+
+    public boolean assignStockTake(List<Accessories> accessories){
+        return accessoriesRepository.assignStockTake(accessories).length > 0;
+    }
+
+    public List<Accessories> searchCheckByUserId(Accessories accessories){
+        return accessoriesRepository.searchCheckByUserId(accessories);
+    }
+    @Transactional
+    public boolean submitCheck(Accessories accessories){
+        accessoriesRepository.insertAccessoriesFlowStockTake(accessories);
+        System.out.println("ok");
+        return accessoriesRepository.submitCheck(accessories) > 0;
+    }
+    public boolean completeCheckTask(Accessories accessories){
+        feiShuPushService.sendToBitable(accessories.getFlAllName(),accessories.getRealNumber(),accessories.getRemark());
+        return accessoriesRepository.completeCheckTask(accessories) > 0;
     }
 
 

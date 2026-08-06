@@ -5,6 +5,7 @@ public class ExamPaper {
     private String title;
     private Integer duration;
     private Integer totalScore;
+    private Integer passScore;
     private Integer status;
     private Integer questionCount;
     private String createTime;
@@ -22,6 +23,9 @@ public class ExamPaper {
 
     public Integer getTotalScore() { return totalScore; }
     public void setTotalScore(Integer totalScore) { this.totalScore = totalScore; }
+
+    public Integer getPassScore() { return passScore; }
+    public void setPassScore(Integer passScore) { this.passScore = passScore; }
 
     public Integer getStatus() { return status; }
     public void setStatus(Integer status) { this.status = status; }

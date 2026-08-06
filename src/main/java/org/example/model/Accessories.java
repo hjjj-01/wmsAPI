@@ -52,6 +52,15 @@ public class Accessories {
     private Integer isFrozen;
     private String factory;
     private BigDecimal demandNumber;
+    private Integer userId;
+
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
+    }
 
     public BigDecimal getDemandNumber() {
         return demandNumber;
@@ -431,5 +440,36 @@ public class Accessories {
 
     public void setAllNum(Integer allNum) {
         this.allNum = allNum;
+    }
+
+    @Override
+    public String toString() {
+        return "Accessories{" +
+                "id=" + id +
+                ", flCode='" + flCode + '\'' +
+                ", flName='" + flName + '\'' +
+                ", flAllName='" + flAllName + '\'' +
+                ", flType='" + flType + '\'' +
+                ", flColor='" + flColor + '\'' +
+                ", flUnit='" + flUnit + '\'' +
+                ", flNumber=" + flNumber +
+                ", flBoxCode='" + flBoxCode + '\'' +
+                ", storageCode='" + storageCode + '\'' +
+                ", storageNumber=" + storageNumber +
+                ", occupyNumber=" + occupyNumber +
+                ", stockNumber=" + stockNumber +
+                ", demandNumber=" + demandNumber +
+                ", complete=" + complete +
+                ", fatherId=" + fatherId +
+                ", MainId=" + MainId +
+                ", pickingNo='" + pickingNo + '\'' +
+                ", pickingOperator='" + pickingOperator + '\'' +
+                ", isFrozen=" + isFrozen +
+                ", stockDiff=" + stockDiff +
+                ", materialType=" + materialType +
+                ", reason='" + reason + '\'' +
+                ", pageSize=" + pageSize +
+                ", pageNum=" + pageNum +
+                '}';
     }
 }

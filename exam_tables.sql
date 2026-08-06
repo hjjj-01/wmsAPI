@@ -6,7 +6,7 @@
 -- 1. 题目表（题库）
 CREATE TABLE IF NOT EXISTS exam_question (
   id INT PRIMARY KEY AUTO_INCREMENT COMMENT '题目ID',
-  type VARCHAR(20) NOT NULL COMMENT '题目类型: single(单选) multiple(多选) judge(判断) essay(问答)',
+  type VARCHAR(20) NOT NULL COMMENT '题目类型: single(单选) multiple(多选) judge(判断) essay(问答) practical(实操)',
   title TEXT NOT NULL COMMENT '题目内容',
   options TEXT COMMENT '选项JSON数组，如 ["选项A","选项B","选项C","选项D"]',
   answer TEXT COMMENT '正确答案',
@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS exam_paper (
   title VARCHAR(255) NOT NULL COMMENT '考试名称',
   duration INT DEFAULT 60 COMMENT '考试时长（分钟）',
   total_score INT DEFAULT 100 COMMENT '总分',
+  pass_score INT DEFAULT 60 COMMENT '通过分数',
   status TINYINT DEFAULT 0 COMMENT '状态 0未发布 1已发布',
   question_count INT DEFAULT 0 COMMENT '题目数量',
   create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -46,6 +47,22 @@ CREATE TABLE IF NOT EXISTS exam_paper_question (
   INDEX idx_paper_id (paper_id),
   INDEX idx_question_id (question_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='试卷题目关联表';
+
+-- 3.5 实操题考官记录
+CREATE TABLE IF NOT EXISTS exam_practical (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  record_id INT NOT NULL,
+  question_id INT NOT NULL,
+  examiner_id INT,
+  score INT DEFAULT 0,
+  status VARCHAR(20) DEFAULT 'pending',
+  photos TEXT,
+  remark TEXT,
+  completed_at DATETIME,
+  create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_record_question (record_id, question_id),
+  INDEX idx_practical_record (record_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='实操题考官评分记录';
 
 -- 4. 用户表（考生/管理员）
 CREATE TABLE IF NOT EXISTS exam_user (
@@ -68,6 +85,8 @@ CREATE TABLE IF NOT EXISTS exam_record (
   user_id INT COMMENT '用户ID',
   user_name VARCHAR(100) COMMENT '考生姓名',
   user_code VARCHAR(100) COMMENT '考号',
+  examiner_id INT COMMENT '监考考官ID',
+  examiner_name VARCHAR(100) COMMENT '监考考官姓名',
   score INT DEFAULT 0 COMMENT '得分',
   status VARCHAR(20) DEFAULT 'completed' COMMENT '状态 in_progress考试中 completed已完成',
   start_time DATETIME COMMENT '开始时间',

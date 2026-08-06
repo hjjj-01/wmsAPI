@@ -1,0 +1,754 @@
+2026-07-09 20:59:09.043 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 20:59:09.543 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 20:59:10.294 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 20:59:10.366 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 20:59:11.288 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getSourceOrderDetail] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 20:59:11.329 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getSourceOrderDetail] 执行成功
+2026-07-09 20:59:11.345 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/generateOutOrder] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='2026-07-09 20:59:11', createOperator='蔡舒云', pageSize=null, pageNum=null}
+2026-07-09 20:59:12.159 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/generateOutOrder] 执行成功
+2026-07-09 20:59:12.173 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 20:59:12.220 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 20:59:12.749 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 20:59:12.814 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 20:59:15.646 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/deleteOutbound] 请求参数: Accessories{id=240, flCode='null', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=278, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}
+2026-07-09 20:59:15.758 [http-nio-8080-exec-2] ERROR o.e.controller.AccessoriesController - [/deleteOutbound] 执行异常: {}
+org.springframework.jdbc.BadSqlGrammarException: PreparedStatementCallback; bad SQL grammar [UPDATE fl_source_no_table SET is_out = 0 WHERE fl_source_no_id =  ?]; nested exception is java.sql.SQLSyntaxErrorException: Unknown column 'is_out' in 'field list'
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:239)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:70)
+	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1541)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:667)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:960)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1015)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1025)
+	at org.example.repository.AccessoriesRepository.updateOriginIsOut(AccessoriesRepository.java:3509)
+	at org.example.repository.AccessoriesRepository$$FastClassBySpringCGLIB$$b51306a4.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.invokeJoinpoint(CglibAopProxy.java:793)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:137)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:708)
+	at org.example.repository.AccessoriesRepository$$EnhancerBySpringCGLIB$$982c9eb8.updateOriginIsOut(<generated>)
+	at org.example.service.AccessoriesService.deleteOutbound(AccessoriesService.java:885)
+	at org.example.service.AccessoriesService$$FastClassBySpringCGLIB$$e0ceb7ac.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy.invokeMethod(CglibAopProxy.java:386)
+	at org.springframework.aop.framework.CglibAopProxy.access$000(CglibAopProxy.java:85)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:704)
+	at org.example.service.AccessoriesService$$EnhancerBySpringCGLIB$$ee9296d0.deleteOutbound(<generated>)
+	at org.example.controller.AccessoriesController.deleteOutbound(AccessoriesController.java:1835)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:205)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:150)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:895)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:808)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1071)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:964)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1006)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:909)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:696)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:883)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:779)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:227)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:53)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:111)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:337)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilterInternal(AuthorizationFilter.java:73)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:122)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:126)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:81)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:109)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:149)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.example.tools.JwtFilter.doFilterInternal(JwtFilter.java:36)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:103)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:89)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:112)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:82)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:55)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:221)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:186)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:354)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:267)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:197)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:97)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:541)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:135)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:92)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:78)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:360)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:399)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:65)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:893)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1789)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:49)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.lang.Thread.run(Thread.java:748)
+Caused by: java.sql.SQLSyntaxErrorException: Unknown column 'is_out' in 'field list'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:120)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:122)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:916)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1061)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1009)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1320)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:994)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$2(JdbcTemplate.java:965)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:651)
+	... 119 common frames omitted
+2026-07-09 20:59:37.748 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 20:59:38.303 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 20:59:44.280 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/deleteOutbound] 请求参数: Accessories{id=240, flCode='null', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=278, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}
+2026-07-09 20:59:44.409 [http-nio-8080-exec-3] ERROR o.e.controller.AccessoriesController - [/deleteOutbound] 执行异常: {}
+org.springframework.jdbc.BadSqlGrammarException: PreparedStatementCallback; bad SQL grammar [UPDATE fl_source_no_table SET is_out = 0 WHERE fl_source_no_id =  ?]; nested exception is java.sql.SQLSyntaxErrorException: Unknown column 'is_out' in 'field list'
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:239)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:70)
+	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1541)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:667)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:960)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1015)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1025)
+	at org.example.repository.AccessoriesRepository.updateOriginIsOut(AccessoriesRepository.java:3509)
+	at org.example.repository.AccessoriesRepository$$FastClassBySpringCGLIB$$b51306a4.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.invokeJoinpoint(CglibAopProxy.java:793)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:137)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:708)
+	at org.example.repository.AccessoriesRepository$$EnhancerBySpringCGLIB$$982c9eb8.updateOriginIsOut(<generated>)
+	at org.example.service.AccessoriesService.deleteOutbound(AccessoriesService.java:885)
+	at org.example.service.AccessoriesService$$FastClassBySpringCGLIB$$e0ceb7ac.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy.invokeMethod(CglibAopProxy.java:386)
+	at org.springframework.aop.framework.CglibAopProxy.access$000(CglibAopProxy.java:85)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:704)
+	at org.example.service.AccessoriesService$$EnhancerBySpringCGLIB$$ee9296d0.deleteOutbound(<generated>)
+	at org.example.controller.AccessoriesController.deleteOutbound(AccessoriesController.java:1835)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:205)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:150)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:895)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:808)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1071)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:964)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1006)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:909)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:696)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:883)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:779)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:227)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:53)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:111)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:337)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilterInternal(AuthorizationFilter.java:73)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:122)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:126)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:81)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:109)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:149)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.example.tools.JwtFilter.doFilterInternal(JwtFilter.java:36)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:103)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:89)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:112)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:82)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:55)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:221)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:186)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:354)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:267)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:197)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:97)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:541)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:135)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:92)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:78)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:360)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:399)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:65)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:893)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1789)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:49)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.lang.Thread.run(Thread.java:748)
+Caused by: java.sql.SQLSyntaxErrorException: Unknown column 'is_out' in 'field list'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:120)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:122)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:916)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1061)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1009)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1320)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:994)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$2(JdbcTemplate.java:965)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:651)
+	... 119 common frames omitted
+2026-07-09 21:00:08.686 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/deleteOutbound] 请求参数: Accessories{id=240, flCode='null', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=278, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}
+2026-07-09 21:00:09.200 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/deleteOutbound] 执行成功
+2026-07-09 21:00:09.237 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:09.334 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:00:12.168 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:12.268 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 21:00:15.022 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getSourceOrderDetail] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:00:15.090 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getSourceOrderDetail] 执行成功
+2026-07-09 21:00:15.105 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/generateOutOrder] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='2026-07-09 21:00:15', createOperator='蔡舒云', pageSize=null, pageNum=null}
+2026-07-09 21:00:15.912 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/generateOutOrder] 执行成功
+2026-07-09 21:00:15.921 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:15.989 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 21:00:17.225 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:17.324 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:00:18.054 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/deleteOutbound] 请求参数: Accessories{id=241, flCode='null', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=278, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}
+2026-07-09 21:00:18.151 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/deleteOutbound] 执行成功
+2026-07-09 21:00:18.160 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:18.232 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:00:19.245 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:19.346 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 21:00:20.493 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getSourceOrderDetail] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:00:20.560 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getSourceOrderDetail] 执行成功
+2026-07-09 21:00:20.565 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/generateOutOrder] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='2026-07-09 21:00:20', createOperator='蔡舒云', pageSize=null, pageNum=null}
+2026-07-09 21:00:20.763 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/generateOutOrder] 执行成功
+2026-07-09 21:00:20.771 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:20.845 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 21:00:22.071 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:00:22.170 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:00:23.528 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=242, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:00:23.597 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:00:23.618 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=242, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:00:23.652 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功
+2026-07-09 21:00:27.579 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/validateStock] 请求参数: [Accessories{id=4540, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:00:27.753 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/validateStock] 执行成功
+2026-07-09 21:00:33.137 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/selectExceptionList] 请求参数: Accessories{id=null, flCode='null', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=100, pageNum=1}
+2026-07-09 21:00:33.235 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/selectExceptionList] 执行成功
+2026-07-09 21:00:33.752 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/searchInventoryData] 请求参数: Accessories{id=null, flCode='', flName='null', flAllName='', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=1, stockDiff=null, materialType=1, reason='null', pageSize=500, pageNum=1}
+2026-07-09 21:00:33.953 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/searchInventoryData] 执行成功
+2026-07-09 21:01:12.051 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:01:12.156 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:01:13.211 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:01:13.310 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:01:14.414 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=242, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:01:14.483 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:01:14.499 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=242, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:01:14.533 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功
+2026-07-09 21:01:27.949 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/pda/accessoriesShelving] 请求参数: Accessories{id=null, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='CS-01', storageNumber=20, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}
+2026-07-09 21:01:28.257 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/pda/accessoriesShelving] 执行成功
+2026-07-09 21:01:30.288 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/validateStock] 请求参数: [Accessories{id=4540, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:01:30.447 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/validateStock] 执行成功
+2026-07-09 21:01:33.100 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/createPickingOrder] 请求参数: [Accessories{id=4540, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=10, demandNumber=null, complete=null, fatherId=278, MainId=242, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:01:33.450 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/createPickingOrder] 执行成功
+2026-07-09 21:01:33.459 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:01:33.525 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:01:35.626 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:01:35.731 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:03:39.503 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:03:40.097 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:03:44.103 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='CS-000077', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:03:44.204 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:05:02.583 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:05:02.690 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:05:35.105 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:05:35.205 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:06:30.350 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:06:30.452 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:08:11.105 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:08:11.207 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:08:13.056 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=242, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:08:13.123 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:08:13.152 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=242, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:08:13.189 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功
+2026-07-09 21:08:16.347 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:08:16.444 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:08:26.295 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/pda/getPickingOrderByUserId] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:08:26.362 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/pda/getPickingOrderByUserId] 执行成功
+2026-07-09 21:08:31.986 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/login] 请求参数: org.example.model.User@26040d15
+2026-07-09 21:08:32.148 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/login] 执行成功
+2026-07-09 21:08:33.816 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/pda/getPickingOrderByUserId] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:08:33.883 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/pda/getPickingOrderByUserId] 执行成功
+2026-07-09 21:08:35.082 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 请求参数: OriginOrder{id=132, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:08:35.150 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 执行成功
+2026-07-09 21:08:53.143 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/pda/submitPickingItem] 请求参数: Accessories{id=418, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=1, flBoxCode='null', storageCode='CS-01', storageNumber=null, occupyNumber=null, stockNumber=10, demandNumber=10, complete=null, fatherId=null, MainId=132, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}
+2026-07-09 21:08:53.538 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/pda/submitPickingItem] 执行成功
+2026-07-09 21:08:53.550 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 请求参数: OriginOrder{id=132, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:08:53.586 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 执行成功
+2026-07-09 21:09:00.119 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/pda/completePickingOrder] 请求参数: Accessories{id=418, flCode='null', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=132, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}
+2026-07-09 21:09:00.376 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/pda/completePickingOrder] 执行成功
+2026-07-09 21:09:00.389 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/pda/getPickingOrderByUserId] 请求参数: OriginOrder{id=null, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:09:00.422 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/pda/getPickingOrderByUserId] 执行成功
+2026-07-09 21:09:23.316 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:09:23.416 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:10:15.346 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:10:15.863 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:10:47.349 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:10:47.864 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:10:49.574 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 请求参数: OriginOrder{id=196, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:10:49.621 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 执行成功
+2026-07-09 21:17:06.847 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 请求参数: OriginOrder{id=196, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:17:07.322 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 执行成功
+2026-07-09 21:17:07.365 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 请求参数: OriginOrder{id=196, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:17:07.498 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 执行成功
+2026-07-09 21:17:07.515 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:17:07.576 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:22:20.747 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:22:20.819 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:22:23.722 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:22:23.791 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:26:05.952 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:26:05.952 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:26:06.491 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:26:06.519 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:26:09.588 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:26:09.669 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:26:14.238 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=242, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:26:14.288 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:26:14.311 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=242, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:26:14.340 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功
+2026-07-09 21:26:19.069 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=242, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:26:19.119 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:26:19.134 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=242, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:26:19.166 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功
+2026-07-09 21:26:23.744 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/validateStock] 请求参数: [Accessories{id=4540, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:26:23.877 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/validateStock] 执行成功
+2026-07-09 21:26:24.463 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/createPickingOrder] 请求参数: [Accessories{id=4540, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=10, demandNumber=null, complete=null, fatherId=278, MainId=242, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:26:25.328 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/createPickingOrder] 执行成功
+2026-07-09 21:26:25.340 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:26:25.398 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:26:26.668 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:26:26.750 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:26:37.519 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 请求参数: OriginOrder{id=198, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:26:37.759 [http-nio-8080-exec-1] ERROR o.e.controller.AccessoriesController - [/voidPickingOrder] 执行异常: {}
+org.springframework.jdbc.BadSqlGrammarException: PreparedStatementCallback; bad SQL grammar [UPDATE fl_out_storage_detail_table SET is_assgin = 0 WHERE fl_out_storage_id = ? and fl_code = ? and stock_number = ?]; nested exception is java.sql.SQLSyntaxErrorException: Unknown column 'is_assgin' in 'field list'
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:239)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:70)
+	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1541)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:667)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:960)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1015)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1025)
+	at org.example.repository.AccessoriesRepository.updateOutOrderDetail(AccessoriesRepository.java:3420)
+	at org.example.repository.AccessoriesRepository$$FastClassBySpringCGLIB$$b51306a4.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.invokeJoinpoint(CglibAopProxy.java:793)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:137)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:708)
+	at org.example.repository.AccessoriesRepository$$EnhancerBySpringCGLIB$$982c9eb8.updateOutOrderDetail(<generated>)
+	at org.example.service.AccessoriesService.voidPickingOrder(AccessoriesService.java:800)
+	at org.example.service.AccessoriesService$$FastClassBySpringCGLIB$$e0ceb7ac.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.invokeJoinpoint(CglibAopProxy.java:793)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:123)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:388)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:708)
+	at org.example.service.AccessoriesService$$EnhancerBySpringCGLIB$$ee9296d0.voidPickingOrder(<generated>)
+	at org.example.controller.AccessoriesController.voidPickingOrder(AccessoriesController.java:1715)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:205)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:150)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:895)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:808)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1071)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:964)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1006)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:909)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:696)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:883)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:779)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:227)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:53)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:111)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:337)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilterInternal(AuthorizationFilter.java:73)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:122)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:126)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:81)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:109)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:149)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.example.tools.JwtFilter.doFilterInternal(JwtFilter.java:36)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:103)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:89)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:112)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:82)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:55)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:221)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:186)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:354)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:267)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:197)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:97)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:541)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:135)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:92)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:78)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:360)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:399)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:65)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:893)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1789)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:49)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.lang.Thread.run(Thread.java:748)
+Caused by: java.sql.SQLSyntaxErrorException: Unknown column 'is_assgin' in 'field list'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:120)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:122)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:916)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1061)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1009)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1320)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:994)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$2(JdbcTemplate.java:965)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:651)
+	... 125 common frames omitted
+2026-07-09 21:26:45.943 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 请求参数: OriginOrder{id=198, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:26:46.123 [http-nio-8080-exec-3] ERROR o.e.controller.AccessoriesController - [/voidPickingOrder] 执行异常: {}
+org.springframework.jdbc.BadSqlGrammarException: PreparedStatementCallback; bad SQL grammar [UPDATE fl_out_storage_detail_table SET is_assgin = 0 WHERE fl_out_storage_id = ? and fl_code = ? and stock_number = ?]; nested exception is java.sql.SQLSyntaxErrorException: Unknown column 'is_assgin' in 'field list'
+	at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:239)
+	at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:70)
+	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1541)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:667)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:960)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1015)
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1025)
+	at org.example.repository.AccessoriesRepository.updateOutOrderDetail(AccessoriesRepository.java:3420)
+	at org.example.repository.AccessoriesRepository$$FastClassBySpringCGLIB$$b51306a4.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.invokeJoinpoint(CglibAopProxy.java:793)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:137)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:708)
+	at org.example.repository.AccessoriesRepository$$EnhancerBySpringCGLIB$$982c9eb8.updateOutOrderDetail(<generated>)
+	at org.example.service.AccessoriesService.voidPickingOrder(AccessoriesService.java:800)
+	at org.example.service.AccessoriesService$$FastClassBySpringCGLIB$$e0ceb7ac.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.invokeJoinpoint(CglibAopProxy.java:793)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:123)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:388)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:186)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:763)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:708)
+	at org.example.service.AccessoriesService$$EnhancerBySpringCGLIB$$ee9296d0.voidPickingOrder(<generated>)
+	at org.example.controller.AccessoriesController.voidPickingOrder(AccessoriesController.java:1715)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:205)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:150)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:895)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:808)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:87)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:1071)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:964)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1006)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:909)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:696)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:883)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:779)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:227)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:53)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:111)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:337)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilterInternal(AuthorizationFilter.java:73)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:122)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:126)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:81)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:109)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:149)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.example.tools.JwtFilter.doFilterInternal(JwtFilter.java:36)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:103)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:89)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:112)
+	at org.springframework.security.web.context.SecurityContextPersistenceFilter.doFilter(SecurityContextPersistenceFilter.java:82)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:55)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:346)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:221)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:186)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:354)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:267)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:201)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:117)
+	at org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:189)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:162)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:197)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:97)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:541)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:135)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:92)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:78)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:360)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:399)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:65)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:893)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1789)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:49)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1191)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:61)
+	at java.lang.Thread.run(Thread.java:748)
+Caused by: java.sql.SQLSyntaxErrorException: Unknown column 'is_assgin' in 'field list'
+	at com.mysql.cj.jdbc.exceptions.SQLError.createSQLException(SQLError.java:120)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:122)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeInternal(ClientPreparedStatement.java:916)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1061)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdateInternal(ClientPreparedStatement.java:1009)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeLargeUpdate(ClientPreparedStatement.java:1320)
+	at com.mysql.cj.jdbc.ClientPreparedStatement.executeUpdate(ClientPreparedStatement.java:994)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$2(JdbcTemplate.java:965)
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:651)
+	... 125 common frames omitted
+2026-07-09 21:27:23.618 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 请求参数: OriginOrder{id=198, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:27:24.180 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 执行成功
+2026-07-09 21:27:24.217 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:27:24.274 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:27:26.592 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:27:26.670 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:27:29.399 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=242, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:27:29.444 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:27:29.465 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=242, flCode='CESHI02', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:27:29.492 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功
+2026-07-09 21:27:34.624 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:27:34.696 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/getSourceOrderList] 执行成功
+2026-07-09 21:27:37.513 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:27:37.583 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:27:45.434 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=1, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:27:45.504 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:27:48.910 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 请求参数: OriginOrder{id=82, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:27:48.956 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getPickingOrderDetail] 执行成功
+2026-07-09 21:27:53.770 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:27:53.843 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:27:55.536 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='FX260415-0025', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:27:55.602 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:27:56.655 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=97, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:27:56.702 [http-nio-8080-exec-2] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:27:56.718 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=97, flCode='FL1482', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}, Accessories{id=97, flCode='FL0206', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}, Accessories{id=97, flCode='FL3822', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:27:56.792 [http-nio-8080-exec-3] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功
+2026-07-09 21:28:00.710 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:28:00.783 [http-nio-8080-exec-4] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:28:02.313 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='FX260415-0025', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:28:02.393 [http-nio-8080-exec-5] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:28:04.784 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 请求参数: OriginOrder{id=82, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:28:05.067 [http-nio-8080-exec-6] INFO  o.e.controller.AccessoriesController - [/voidPickingOrder] 执行成功
+2026-07-09 21:28:05.077 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 请求参数: OriginOrder{id=null, sourceNo='FX260415-0025', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:28:05.122 [http-nio-8080-exec-7] INFO  o.e.controller.AccessoriesController - [/getPickingOrderList] 执行成功
+2026-07-09 21:28:06.252 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:28:06.323 [http-nio-8080-exec-8] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:28:07.921 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 请求参数: OriginOrder{id=null, sourceNo='FX260415-0025', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='', pageSize=20, pageNum=1}
+2026-07-09 21:28:07.987 [http-nio-8080-exec-9] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderList] 执行成功
+2026-07-09 21:28:09.207 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 请求参数: OriginOrder{id=97, sourceNo='null', targetStyle='null', count='null', factory='null', complete=null, outStorageCode='null', pickingNo='null', pickingOperator='null', isCollect=null, storageCode='null', shipCode='null', pickId=null, logisticsCode='null', isOutNo=null, createTime='null', createOperator='null', pageSize=null, pageNum=null}
+2026-07-09 21:28:09.252 [http-nio-8080-exec-10] INFO  o.e.controller.AccessoriesController - [/getOutStorageOrderDetail] 执行成功
+2026-07-09 21:28:09.266 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 请求参数: [Accessories{id=97, flCode='FL1482', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}, Accessories{id=97, flCode='FL0206', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}, Accessories{id=97, flCode='FL3822', flName='null', flAllName='null', flType='null', flColor='null', flUnit='null', flNumber=null, flBoxCode='null', storageCode='null', storageNumber=null, occupyNumber=null, stockNumber=null, demandNumber=null, complete=null, fatherId=null, MainId=null, pickingNo='null', pickingOperator='null', isFrozen=null, stockDiff=null, materialType=null, reason='null', pageSize=null, pageNum=null}]
+2026-07-09 21:28:09.341 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/getPickingStatus] 执行成功

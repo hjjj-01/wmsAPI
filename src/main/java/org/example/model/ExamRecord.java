@@ -7,7 +7,10 @@ public class ExamRecord {
     private Integer userId;
     private String userName;
     private String userCode;
+    private Integer examinerId;
+    private String examinerName;
     private Integer score;
+    private Integer passScore;
     private String status;
     private String startTime;
     private String endTime;
@@ -32,8 +35,17 @@ public class ExamRecord {
     public String getUserCode() { return userCode; }
     public void setUserCode(String userCode) { this.userCode = userCode; }
 
+    public Integer getExaminerId() { return examinerId; }
+    public void setExaminerId(Integer examinerId) { this.examinerId = examinerId; }
+
+    public String getExaminerName() { return examinerName; }
+    public void setExaminerName(String examinerName) { this.examinerName = examinerName; }
+
     public Integer getScore() { return score; }
     public void setScore(Integer score) { this.score = score; }
+
+    public Integer getPassScore() { return passScore; }
+    public void setPassScore(Integer passScore) { this.passScore = passScore; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

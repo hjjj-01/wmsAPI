@@ -181,29 +181,19 @@ public class AccessoriesRepository {
     @Transactional
 
     public String commitBoxML(List<Accessories> flList,String createTime){
-
         String fabricBoxNo = batchNoService.fabricBoxBatchNo();
-
         String sql = "INSERT INTO fabric_box_table (fabric_box_code,fabric_code, create_time,is_tuning,complete,fabric_number) VALUES (?, ?, ?, ?, ?,?)";
 
         List<Object[]> batchArgs = new ArrayList<>();
-
         for (Accessories accessory : flList) {
-
             batchArgs.add(new Object[]{fabricBoxNo, accessory.getFlCode(),  createTime, 0 , 1 ,accessory.getFlNumber()});
-
         }
-
         int[] result = jdbcTemplate.batchUpdate(sql, batchArgs);
 
         if(result.length>0){
-
             return fabricBoxNo;
-
         }else{
-
             throw new RuntimeException("数据库操作失败");
-
         }
 
     }
@@ -469,6 +459,38 @@ public class AccessoriesRepository {
             accessory.setFlUnit(rs.getString("fl_unit"));
             return accessory;
             })
+        );
+
+        int total = jdbcTemplate.queryForObject(countSql.toString(), countParams.toArray(), Integer.class);
+        Map<String, Object> result = new HashMap<>();
+        result.put("data", data);
+        result.put("total", total);
+        return result;
+    }
+    public Map<String,Object> selectFlDetailListStockTask(Accessories accessories){
+        StringBuilder sql = new StringBuilder("SELECT * FROM fl_detail_table WHERE complete = 1");
+        StringBuilder countSql = new StringBuilder("SELECT COUNT(*) FROM fl_detail_table WHERE complete = 1");
+        List<Object> params = new ArrayList<>();
+        List<Object> countParams = new ArrayList<>();
+
+        if (accessories.getFlName() != null && !accessories.getFlName().isEmpty()) {
+            sql.append(" AND fl_all_name = ? ");
+            countSql.append(" AND fl_all_name = ? ");
+            params.add(accessories.getFlName());
+            countParams.add(accessories.getFlName());
+        }
+
+        List<Accessories> data = jdbcTemplate.query(sql.toString(), params.toArray(), ((rs, rowNum) -> {
+                    Accessories accessory = new Accessories();
+                    accessory.setId(rs.getInt("fl_id"));
+                    accessory.setFlCode(rs.getString("fl_code"));
+                    accessory.setFlAllName(rs.getString("fl_all_name"));
+                    accessory.setFlName(rs.getString("fl_name"));
+                    accessory.setFlType(rs.getString("fl_type"));
+                    accessory.setFlColor(rs.getString("fl_color"));
+                    accessory.setFlUnit(rs.getString("fl_unit"));
+                    return accessory;
+                })
         );
 
         int total = jdbcTemplate.queryForObject(countSql.toString(), countParams.toArray(), Integer.class);
@@ -834,11 +856,13 @@ public class AccessoriesRepository {
     }
 
     public int insertAccessoriesFlow(Accessories accessories,Integer storage_id){
-
         String sql = "insert into fl_inventory_flow_table (fl_code,storage_code,storage_number,create_operator,create_time,complete,fl_in_storage_id,fl_storage_id) values (?,?,?,?,?,?,?,?)";
-
         return jdbcTemplate.update(sql, accessories.getFlCode(), accessories.getStorageCode(), accessories.getStorageNumber(), accessories.getCreateOperator(), accessories.getCreateTime(),1,accessories.getId(),storage_id);
+    }
 
+    public int insertAccessoriesFlowStockTake(Accessories accessories){
+        String sql = "insert into fl_inventory_flow_table (fl_code,storage_code,storage_number,create_operator,create_time,complete,transaction_type) values (?,?,?,?,?,?,?)";
+        return jdbcTemplate.update(sql, accessories.getFlCode(), accessories.getStorageCode(), accessories.getRealNumber().subtract(accessories.getStorageNumber()), accessories.getCreateOperator(), accessories.getCreateTime(),1,"STOCKTAKE");
     }
 
     public int selectInStorageCode(Accessories accessories){
@@ -1189,43 +1213,26 @@ public class AccessoriesRepository {
 
 
     public void insertPickingList(PickingListDTO pickingListDTO, String pickingNo){
-
         String sql = "insert into picking_table(picking_no,production_no,remark,create_operator,create_time,complete) values (?,?,?,?,?,?)";
-
         jdbcTemplate.update(sql,pickingNo , pickingListDTO.getProductionNo(),pickingListDTO.getRemark(), pickingListDTO.getCreateOperator(), pickingListDTO.getCreateTime(), 1);
-
     }
 
     public int[] insertPickingListDetail(List<Accessories> accessoriesList, String pickingNo){
-
         String sql = "insert into picking_detail_table(picking_no,fl_name,fl_color,fl_type,fl_number) values (?,?,?,?,?)";
-
         List<Object[]> batchArgs = new ArrayList<>();
-
         for (Accessories accessories : accessoriesList) {
-
             Object[] args = new Object[]{pickingNo, accessories.getFlName(), accessories.getFlColor(), accessories.getFlType(), accessories.getFlNumber()};
-
             batchArgs.add(args);
-
         }
-
         return jdbcTemplate.batchUpdate(sql, batchArgs);
-
     }
 
-
-
     public Map<String, Object> getPickingList(Accessories accessories, int offset, int pageSize) {
-
         StringBuilder sql = new StringBuilder("SELECT * FROM picking_table WHERE 1=1");
-
         StringBuilder countSql = new StringBuilder("SELECT count(*) FROM picking_table WHERE 1=1");
 
         List<Object> params = new ArrayList<>();
-
         List<Object> countParams = new ArrayList<>();
-
         if (accessories.getPickingNo() != null && !accessories.getPickingNo().isEmpty()) {
 
             sql.append(" and picking_no = ?");
@@ -1446,6 +1453,15 @@ public class AccessoriesRepository {
             countParams.add(accessories.getComplete());
         }
 
+        if(accessories.getStartTime() !=null && !accessories.getStartTime().isEmpty()){
+            sql.append(" and create_time >= ? and create_time <= ?");
+            countSql.append(" and create_time >= ? and create_time <= ?");
+            params.add(accessories.getStartTime());
+            params.add(accessories.getEndTime());
+            countParams.add(accessories.getStartTime());
+            countParams.add(accessories.getEndTime());
+        }
+
         sql.append(" order by create_time desc limit ?,?");
         params.add(offset);
         params.add(pageSize);
@@ -1478,6 +1494,8 @@ public class AccessoriesRepository {
     public List<Accessories> getStorageOrderDetail(Accessories accessories){
 
         String sql = "select \n" +
+                "    b.fl_inventory_flow_id, \n" +
+                "    b.is_in_lasenyun, \n" +
                 "    a.fl_code, \n" +
                 "    a.fl_all_name, \n" +
                 "    b.storage_number, \n" +
@@ -1489,22 +1507,28 @@ public class AccessoriesRepository {
 
         return jdbcTemplate.query(sql, new Object[]{accessories.getId()}, (rs, rowNum) -> {
             Accessories accessories1 = new Accessories();
+            accessories1.setId(rs.getInt("fl_inventory_flow_id"));
             accessories1.setFlCode(rs.getString("fl_code"));
             accessories1.setFlAllName(rs.getString("fl_all_name"));
             accessories1.setStorageNumber(rs.getBigDecimal("storage_number"));
             accessories1.setStorageCode(rs.getString("storage_code"));
             accessories1.setCreateTime(rs.getString("create_time"));
+            accessories1.setComplete(rs.getInt("is_in_lasenyun"));
             return accessories1;
         });
 
     }
 
-    public int completeToZT(Accessories accessories) {
+    public int completeToZT(Accessories accessories,int complete) {
+        String sql = "update fl_in_storage_table set complete = ? where in_storage_code = ?";
+        return jdbcTemplate.update(sql,complete, accessories.getInStorageCode());
+    }
 
-        String sql = "update fl_in_storage_table set complete = 3 where in_storage_code = ?";
-
-        return jdbcTemplate.update(sql, accessories.getInStorageCode());
-
+    public void updatePartialComplete(List<Accessories> accessoriesList){
+        String sql = "update fl_inventory_flow_table set is_in_lasenyun = 1 where fl_inventory_flow_id = ?";
+        for (Accessories accessories : accessoriesList) {
+            jdbcTemplate.update(sql,accessories.getId());
+        }
     }
 
     public List<Accessories> getNoToZT(){
@@ -1693,6 +1717,20 @@ public class AccessoriesRepository {
             countParams.add(originOrder.getCreateOperator());
         }
 
+        if(originOrder.getTargetStyle() != null && !originOrder.getTargetStyle().isEmpty()){
+            sql.append(" and target_style like concat ('%',?,'%') ");
+            countSql.append(" and target_style like concat ('%',?,'%') ");
+            params.add(originOrder.getTargetStyle());
+            countParams.add(originOrder.getTargetStyle());
+        }
+
+        if (originOrder.getCount() != null && !originOrder.getCount().isEmpty()){
+            sql.append(" and count like concat ('%',?,'%') ");
+            countSql.append(" and count like concat ('%',?,'%')");
+            params.add(originOrder.getCount());
+            countParams.add(originOrder.getCount());
+        }
+
         if(originOrder.getComplete() != null){
             sql.append(" and complete = ?");
             countSql.append(" and complete = ?");
@@ -1818,6 +1856,20 @@ public class AccessoriesRepository {
             countParams.add(originOrder.getSourceNo());
         }
 
+        if(originOrder.getTargetStyle() != null && !originOrder.getTargetStyle().isEmpty()){
+            sql.append(" and target_style like concat ('%',?,'%') ");
+            countSql.append(" and target_style like concat ('%',?,'%') ");
+            params.add(originOrder.getTargetStyle());
+            countParams.add(originOrder.getTargetStyle());
+        }
+
+        if (originOrder.getCount() != null && !originOrder.getCount().isEmpty()){
+            sql.append(" and count like concat ('%',?,'%') ");
+            countSql.append(" and count like concat ('%',?,'%')");
+            params.add(originOrder.getCount());
+            countParams.add(originOrder.getCount());
+        }
+
         if(originOrder.getCreateOperator() != null && !originOrder.getCreateOperator().isEmpty()){
             sql.append(" and create_operator = ? ");
             countSql.append(" and create_operator = ? ");
@@ -1864,6 +1916,8 @@ public class AccessoriesRepository {
             originOrder1.setComplete(rs.getInt("complete"));
             originOrder1.setCreateTime(rs.getString("create_time"));
             originOrder1.setCreateOperator(rs.getString("create_operator"));
+            originOrder1.setTargetStyle(rs.getString("target_style"));
+            originOrder1.setCount(rs.getString("count"));
             return originOrder1;
         });
         Map<String,Object> result = new HashMap<>();
@@ -1901,11 +1955,11 @@ public class AccessoriesRepository {
                 .map(s -> "?")
                 .collect(Collectors.joining(","));
 
-        // complete=1：启用中；storage_number>0：有库存；is_frozen=0：未被冻结（报缺库位不参与分配）
+        // complete=1：启用中；storage_number>0：有库存；is_frozen=0：未被冻结（报缺库位不参与分配）；storage_type!='暂存'：暂存区库位不参与分配
         String sql = "SELECT fl_code, storage_code, storage_number, occupy_number " +
-                "FROM fl_inventory_table " +
+                "FROM fl_inventory_view " +
                 "WHERE fl_code IN (" + placeholders + ") " +
-                "AND complete = 1 AND storage_number > 0 AND is_frozen = 0";
+                "AND complete = 1 AND storage_number > 0 AND is_frozen = 0 AND storage_type != '暂存'";
 
         return jdbcTemplate.query(
                 sql,
@@ -1965,139 +2019,74 @@ public class AccessoriesRepository {
     //逻辑：将可用库存全部占用，按库位遍历，逐个 CAS 占用
 
     public List<Accessories> availableOccupyStorage(Accessories accessories){
-
         BigDecimal remaining = accessories.getAvailableNumber();  // 需要占用的可用库存总量
 
-
-
         // 1. 查出该 flCode 所有有可用库存的库位，按可用量降序
-
         // is_frozen=0：排除报缺冻结库位，不参与分配
-
-        String querySql = "SELECT fl_inventory_id, storage_code, " +
-
+        String querySql = "SELECT storage_code, " +
                 "(storage_number - occupy_number) AS available " +
-
-                "FROM fl_inventory_table " +
-
+                "FROM fl_inventory_view " +
                 "WHERE fl_code = ? " +
-
                 "AND complete = 1 " +
-
                 "AND is_frozen = 0 " +
-
+                "AND storage_type != '暂存' " +
                 "AND (storage_number - occupy_number) > 0 " +
-
                 "ORDER BY available DESC";
-
-
 
         List<Map<String, Object>> locations = jdbcTemplate.queryForList(querySql, accessories.getFlCode());
 
-
-
         // 记录各库位实际占用量，用于生成拣货明细
-
         List<Accessories> occupiedLocations = new ArrayList<>();
 
-
-
         // 2. 逐个库位 CAS 占用
-
         for (Map<String, Object> loc : locations) {
-
             //如果剩余需要占用的数量 remaining 已经 ≤ 0，说明需求已经全部满足，跳出循环
-
             if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
-
                 break;
-
             }
-
-
 
             BigDecimal available = (BigDecimal) loc.get("available");
-
             // 本次占用量：取剩余需求和库位可用量的较小值
-
             BigDecimal occupyQty = remaining.compareTo(available) < 0 ? remaining : available;
 
-
-
             // 乐观锁：CAS 更新，条件 (storage_number - occupy_number) >= occupyQty 确保不超占
-
             String updateSql = "UPDATE fl_inventory_table " +
-
                     "SET occupy_number = occupy_number + ?, " +
-
                     "    version = version + 1 " +
-
                     "WHERE fl_code = ? " +
-
                     "  AND storage_code = ? " +
-
                     "  AND (storage_number - occupy_number) >= ?";
 
-
-
             int rows = jdbcTemplate.update(updateSql,
-
                     occupyQty,
-
                     accessories.getFlCode(),
-
                     loc.get("storage_code").toString(),
-
                     occupyQty
-
             );
 
-
-
             if (rows > 0) {
-
                 // 记录该库位实际占用量
-
                 Accessories occupied = new Accessories();
-
                 occupied.setFlCode(accessories.getFlCode());
-
                 occupied.setStorageCode(loc.get("storage_code").toString());
-
                 occupied.setStorageNumber(occupyQty);  // 借用 storageNumber 字段传递占用量
-
                 occupiedLocations.add(occupied);
 
-
-
                 // 只有 CAS 成功时才减少 remaining，保证 remaining 与实际占用量一致
-
                 remaining = remaining.subtract(occupyQty);
-
             }
-
             // CAS 失败时不减少 remaining，继续尝试下一个库位
-
         }
-
-
 
         if (remaining.compareTo(BigDecimal.ZERO) > 0) {
-
             throw new RuntimeException("可用库存合计不足，无法完成占用，剩余未占用：" + remaining);
-
         }
 
-
-
         return occupiedLocations;
-
     }
 
     //出库单明细新增 - 可用库存数（按各库位分别插入拣货明细）
-
     //occupiedLocations: 各库位实际占用量列表，由 availableOccupyStorage 返回
-
     public void addPackingOrderDetail_available(List<Accessories> occupiedLocations, Long id){
 
         String sql = "insert into fl_picking_order_detail_table (fl_picking_order_id,fl_code,storage_code,stock_number,complete) values (?,?,?,?,?)";
@@ -2134,17 +2123,19 @@ public class AccessoriesRepository {
 
         // is_frozen=0：排除报缺冻结库位，不参与分配
 
-        String querySql = "SELECT fl_inventory_id, storage_code, " +
+        String querySql = "SELECT storage_code, " +
 
                 "(storage_number - occupy_number) AS available " +
 
-                "FROM fl_inventory_table " +
+                "FROM fl_inventory_view " +
 
                 "WHERE fl_code = ? " +
 
                 "AND complete = 1 " +
 
                 "AND is_frozen = 0 " +
+
+                "AND storage_type != '暂存' " +
 
                 "AND (storage_number - occupy_number) > 0 " +
 
@@ -2418,7 +2409,7 @@ public class AccessoriesRepository {
 
         String sql = "SELECT storage_code, (storage_number - occupy_number) AS available " +
 
-                "FROM fl_inventory_table " +
+                "FROM fl_inventory_view " +
 
                 "WHERE fl_code = ? " +
 
@@ -2429,6 +2420,8 @@ public class AccessoriesRepository {
                 "  AND complete = 1 " +
 
                 "  AND is_frozen = 0 " +
+
+                "  AND storage_type != '暂存' " +
 
                 "  AND (storage_number - occupy_number) > 0 " +
 
@@ -2637,6 +2630,20 @@ public class AccessoriesRepository {
             countParams.add(originOrder.getOutStorageCode());
         }
 
+        if(originOrder.getTargetStyle() != null && !originOrder.getTargetStyle().isEmpty()){
+            sql.append(" and target_style like concat ('%',?,'%') ");
+            countSql.append(" and target_style like concat ('%',?,'%') ");
+            params.add(originOrder.getTargetStyle());
+            countParams.add(originOrder.getTargetStyle());
+        }
+
+        if (originOrder.getCount() != null && !originOrder.getCount().isEmpty()){
+            sql.append(" and count like concat ('%',?,'%') ");
+            countSql.append(" and count like concat ('%',?,'%')");
+            params.add(originOrder.getCount());
+            countParams.add(originOrder.getCount());
+        }
+
         if(originOrder.getComplete() != null){
             sql.append(" and complete = ?");
             countSql.append(" and complete = ?");
@@ -2645,8 +2652,8 @@ public class AccessoriesRepository {
         }
 
         if(originOrder.getStartTime() != null && !originOrder.getStartTime().isEmpty()){
-            sql.append(" and create_time >= ? and create_time <= ?");
-            countSql.append(" and create_time >= ? and create_time <= ?");
+            sql.append(" and pick_time >= ? and pick_time <= ?");
+            countSql.append(" and pick_time >= ? and pick_time <= ?");
             params.add(originOrder.getStartTime());
             params.add(originOrder.getEndTime());
             countParams.add(originOrder.getStartTime());
@@ -2729,10 +2736,24 @@ public class AccessoriesRepository {
     //pda拣货单查询
 
     public List<OriginOrder> getPickingOrderByUserId(OriginOrder originOrder){
+        StringBuilder sql = new StringBuilder("select * from fl_picking_order_view where complete > 1 ");
+        List<Object> params = new ArrayList<>();
 
-        String sql = "select * from fl_picking_order_view where user_id = ? and complete > 1 order by create_time desc limit 10";
+        if(originOrder.getUserId() != null){
+            sql.append(" and user_id = ?");
+            params.add(originOrder.getUserId());
+        }
 
-        return jdbcTemplate.query(sql, new Object[]{originOrder.getUserId()}, (rs, rowNum) -> {
+        if(originOrder.getPickingNo() != null && !originOrder.getPickingNo().isEmpty()){
+            sql.append(" and picking_no like ?");
+            params.add("%" + originOrder.getPickingNo() + "%");
+        }
+
+        sql.append(" order by pick_time desc limit 20");
+
+
+
+        return jdbcTemplate.query(sql.toString(), params.toArray(), (rs, rowNum) -> {
             OriginOrder order = new OriginOrder();
             order.setId(rs.getInt("fl_picking_order_id"));
             order.setPickingNo(rs.getString("picking_no"));
@@ -2813,11 +2834,17 @@ public class AccessoriesRepository {
 
     }
 
-    //更新拣货详情状态
+    public Integer selectDetailCompleteForUpdate(Integer detailId){
+        String sql = "SELECT complete FROM fl_picking_order_detail_table " +
+                "WHERE fl_picking_order_detail_id = ? FOR UPDATE";
+        List<Integer> list = jdbcTemplate.query(sql, (rs, rn) -> rs.getInt("complete"), detailId);
+        return list.isEmpty() ? null : list.get(0);
+    }
 
+    //更新拣货详情状态
     public void updatePickingDetailStatus(Accessories accessories){
         String sql = "update fl_picking_order_detail_table set complete = 1,real_number = ?,image_url = ? " +
-                "where fl_picking_order_detail_id = ?";
+                "where fl_picking_order_detail_id = ? and complete = 0";
         jdbcTemplate.update(sql,new Object[]{accessories.getStockNumber(),accessories.getImageUrl()
                 ,accessories.getId()});
     }
@@ -2825,41 +2852,26 @@ public class AccessoriesRepository {
     //更新拣货单状态
 
     public void updatePickingOrderStatus(Accessories accessories,int after,int before){
-
         String sql = "update fl_picking_order_table set complete = ?,start_time = ? where fl_picking_order_id = ? and complete = ?";
-
         jdbcTemplate.update(sql,new Object[]{after,accessories.getCreateTime(),accessories.getMainId(),before});
-
     }
 
     public void updatePickingOrderStatusEnd(Accessories accessories,int after,int before){
-
         String sql = "update fl_picking_order_table set complete = ?,end_time = ? where fl_picking_order_id = ? and complete = ?";
-
         jdbcTemplate.update(sql,new Object[]{after,accessories.getCreateTime(),accessories.getMainId(),before});
-
     }
 
 
 
     public List<Accessories> selectSourceAndOutId(Accessories accessories){
-
         String sql = "select fl_source_no_id,fl_out_storage_id from fl_picking_order_table where fl_picking_order_id = ?";
 
         return  jdbcTemplate.query(sql, new Object[]{accessories.getMainId()}, (rs, rowNum) ->{
-
             Accessories accessories1 = new Accessories();
-
             accessories1.setFatherId(rs.getInt("fl_source_no_id"));
-
             accessories1.setMainId(rs.getInt("fl_out_storage_id"));
-
             return accessories1;
-
         });
-
-
-
     }
 
     public List<Accessories> selectSourceAndOutIdInShip(OriginOrder originOrder){
@@ -2922,6 +2934,20 @@ public class AccessoriesRepository {
             countSql.append(" and out_storage_code = ?");
             params.add(originOrder.getOutStorageCode());
             countParams.add(originOrder.getOutStorageCode());
+        }
+
+        if(originOrder.getTargetStyle() != null && !originOrder.getTargetStyle().isEmpty()){
+            sql.append(" and target_style like concat ('%',?,'%') ");
+            countSql.append(" and target_style like concat ('%',?,'%') ");
+            params.add(originOrder.getTargetStyle());
+            countParams.add(originOrder.getTargetStyle());
+        }
+
+        if (originOrder.getCount() != null && !originOrder.getCount().isEmpty()){
+            sql.append(" and count like concat ('%',?,'%') ");
+            countSql.append(" and count like concat ('%',?,'%')");
+            params.add(originOrder.getCount());
+            countParams.add(originOrder.getCount());
         }
 
         if(originOrder.getSourceNo() != null && !originOrder.getSourceNo().isEmpty()){
@@ -3051,13 +3077,10 @@ public class AccessoriesRepository {
     public void updatePickingStatus(List<Accessories> accessoriesList){
 
         String sql = "update fl_picking_order_table set is_collect = 2 where fl_picking_order_id = ? and is_collect = 1";
-
         List<Object[]> params = new ArrayList<>();
 
         for (Accessories accessories : accessoriesList) {
-
             params.add(new Object[]{accessories.getId()});
-
         }
 
         jdbcTemplate.batchUpdate(sql,params);
@@ -3089,6 +3112,20 @@ public class AccessoriesRepository {
             countSql.append(" and out_storage_code = ? ");
             params.add(originOrder.getOutStorageCode());
             countParams.add(originOrder.getOutStorageCode());
+        }
+
+        if(originOrder.getTargetStyle() != null && !originOrder.getTargetStyle().isEmpty()){
+            sql.append(" and target_style like concat ('%',?,'%') ");
+            countSql.append(" and target_style like concat ('%',?,'%') ");
+            params.add(originOrder.getTargetStyle());
+            countParams.add(originOrder.getTargetStyle());
+        }
+
+        if (originOrder.getCount() != null && !originOrder.getCount().isEmpty()){
+            sql.append(" and count like concat ('%',?,'%') ");
+            countSql.append(" and count like concat ('%',?,'%')");
+            params.add(originOrder.getCount());
+            countParams.add(originOrder.getCount());
         }
 
         if(originOrder.getComplete() != null){
@@ -3142,11 +3179,8 @@ public class AccessoriesRepository {
         Map<String,Object> map = new HashMap<>();
 
         map.put("total",total);
-
         map.put("data",list);
-
         return map;
-
 
 
     }
@@ -3400,6 +3434,14 @@ public class AccessoriesRepository {
         jdbcTemplate.update(sql, originOrder.getId());
     }
 
+    public void updateOutOrderDetail(OriginOrder originOrder,List<Accessories> accessories){
+        String sql = "UPDATE fl_out_storage_detail_table SET is_assign = 0 WHERE fl_out_storage_id = ? and fl_code = ? and stock_number = ?";
+        for (Accessories accessory : accessories) {
+            jdbcTemplate.update(sql,originOrder.getMainId(),accessory.getFlCode(),accessory.getStockNumber());
+        }
+
+    }
+
     public boolean shelvingPickingOrderDetail(List<Accessories> details){
         for (Accessories accessories : details) {
             if(accessories.getComplete() == 1){
@@ -3425,10 +3467,11 @@ public class AccessoriesRepository {
      */
     public List<Accessories> queryAvailableStorageForReassign(String flCode){
         String sql = "SELECT storage_code, (storage_number - occupy_number) AS available " +
-                "FROM fl_inventory_table " +
+                "FROM fl_inventory_view " +
                 "WHERE fl_code = ? " +
                 "  AND complete = 1 " +
                 "  AND is_frozen = 0 " +
+                "  AND storage_type != '暂存' " +
                 "  AND (storage_number - occupy_number) > 0 " +
                 "ORDER BY available DESC";
         return jdbcTemplate.query(sql, new Object[]{flCode}, (rs, rowNum) -> {
@@ -3478,6 +3521,97 @@ public class AccessoriesRepository {
     public int updateOriginDetail(Accessories accessories,String flCode){
         String sql = "UPDATE fl_source_detail_table SET fl_code = ? WHERE fl_source_detail_id =  ?";
         return jdbcTemplate.update(sql, flCode,accessories.getId());
+    }
+
+    public int editSourceOrderDetail(Accessories accessories){
+        String sql = "UPDATE fl_source_detail_table SET fl_name = ?,fl_color = ?, fl_type = ? WHERE fl_source_detail_id =  ?";
+        return jdbcTemplate.update(sql,accessories.getFlName(),accessories.getFlColor(),accessories.getFlType(),accessories.getId());
+    }
+
+    public int deleteOutbound(Accessories accessories){
+        String sql = "DELETE FROM fl_out_storage_table WHERE fl_out_storage_id =  ?";
+        return jdbcTemplate.update(sql, accessories.getId());
+    }
+
+    public void updateOriginIsOut(Accessories accessories){
+        String sql = "UPDATE fl_source_no_table SET is_out_no = 0 WHERE fl_source_no_id =  ?";
+        jdbcTemplate.update(sql, accessories.getFatherId());
+    }
+
+    public int selectSourceOrder(OriginOrder originOrder){
+        String sql = "SELECT count(*) FROM fl_source_no_table WHERE source_no = ? and complete > 0";
+        return jdbcTemplate.queryForObject(sql, new Object[]{originOrder.getSourceNo()}, Integer.class);
+    }
+
+    public Map<String,Object> getStockTakeList(Accessories accessories,int offset){
+        StringBuilder sql = new StringBuilder("SELECT * FROM fl_stocktaking_view WHERE disabled = 0 ");
+        StringBuilder countSql = new StringBuilder("SELECT count(*) FROM fl_stocktaking_view WHERE disabled = 0 ");
+        List<Object> params = new ArrayList<>();
+        List<Object> countParams = new ArrayList<>();
+
+        if(accessories.getComplete() != null){
+            sql.append(" AND complete = ?");
+            countSql.append(" AND complete = ?");
+            params.add(accessories.getComplete());
+            countParams.add(accessories.getComplete());
+        }
+        if(accessories.getFlAllName() !=null && !accessories.getFlAllName().isEmpty()){
+            sql.append(" AND fl_all_name like concat('%',?,'%') ");
+            countSql.append(" AND fl_all_name like concat('%',?,'%') ");
+            params.add(accessories.getFlAllName());
+            countParams.add(accessories.getFlAllName());
+        }
+
+        sql.append(" LIMIT ?,?");
+        params.add(offset);
+        params.add(accessories.getPageSize());
+
+        int total = jdbcTemplate.queryForObject(countSql.toString(), countParams.toArray(), Integer.class);
+        List<Accessories> data = jdbcTemplate.query(sql.toString(), params.toArray(), (rs,num) -> {
+            Accessories accessories1 = new Accessories();
+            accessories1.setId(rs.getInt("fl_stocktaking_id"));
+            accessories1.setFlAllName(rs.getString("fl_all_name"));
+            accessories1.setCreateTime(rs.getString("create_time"));
+            accessories1.setEndTime(rs.getString("end_time"));
+            accessories1.setCreateOperator(rs.getString("create_operator"));
+            accessories1.setPickingOperator(rs.getString("picking_operator"));
+            accessories1.setComplete(rs.getInt("complete"));
+            accessories1.setRealNumber(rs.getBigDecimal("realNumber"));
+            accessories1.setRemark(rs.getString("remark"));
+            return accessories1;
+        });
+        Map<String,Object> result = new HashMap<>();
+        result.put("data",data);
+        result.put("total",total);
+        return result;
+    }
+
+    public int[] assignStockTake(List<Accessories> accessoriesList){
+        String sql = "UPDATE fl_stocktaking_table SET user_id = ?,complete = 1 WHERE fl_stocktaking_id =  ?";
+        List<Object[]> params = new ArrayList<>();
+        for(Accessories accessories : accessoriesList){
+            params.add(new Object[]{accessories.getUserId(),accessories.getId()});
+        }
+        return jdbcTemplate.batchUpdate(sql,params);
+    }
+
+    public List<Accessories> searchCheckByUserId(Accessories accessories){
+        String sql = "SELECT * FROM fl_stocktaking_table WHERE user_id = ? AND complete = 1 AND disabled = 0";
+        return jdbcTemplate.query(sql, new Object[]{accessories.getUserId()}, (rs,num) -> {
+            Accessories accessories1 = new Accessories();
+            accessories1.setId(rs.getInt("fl_stocktaking_id"));
+            accessories1.setFlAllName(rs.getString("fl_all_name"));
+            return accessories1;
+        });
+    }
+    public int submitCheck(Accessories accessories){
+        String sql = "UPDATE fl_inventory_table SET storage_number = ? where fl_code = ? and storage_code = ?" +
+                " and ? >= occupy_number";
+        return jdbcTemplate.update(sql, accessories.getRealNumber(),accessories.getFlCode(),accessories.getStorageCode(),accessories.getRealNumber());
+    }
+    public int completeCheckTask(Accessories accessories){
+        String sql = "UPDATE fl_stocktaking_table SET complete = 2 , end_time = ? ,realNumber = ?,remark = ?WHERE fl_stocktaking_id = ?";
+        return jdbcTemplate.update(sql, accessories.getEndTime(),accessories.getRealNumber(),accessories.getRemark(),accessories.getId());
     }
 
 

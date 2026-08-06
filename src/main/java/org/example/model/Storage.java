@@ -91,4 +91,19 @@ public class Storage {
     public void setComplete(Integer complete) {
         this.complete = complete;
     }
+
+    @Override
+    public String toString() {
+        return "Storage{" +
+                "storageRecordId=" + storageRecordId +
+                ", storageCode='" + storageCode + '\'' +
+                ", storageType='" + storageType + '\'' +
+                ", belongType='" + belongType + '\'' +
+                ", position='" + position + '\'' +
+                ", complete=" + complete +
+                ", createOperator='" + createOperator + '\'' +
+                ", pageNum=" + pageNum +
+                ", pageSize=" + pageSize +
+                '}';
+    }
 }

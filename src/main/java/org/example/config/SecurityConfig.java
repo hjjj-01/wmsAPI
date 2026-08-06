@@ -22,7 +22,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         //白名单
                         .antMatchers( "/api/Orders/**","/api/Corders/**","/api/hr/**","/api/repair/**","/api/fl/login","/api/fl/print/**",
-                                "/api/storageRecord/**","/api/exam/**","/api/lend/**","/api/register/**","/api/repack/**").permitAll()
+                                "/api/storageRecord/**","/api/exam/**","/api/lend/**","/api/register/**","/api/repack/**","/api/feishu/**").permitAll()
                         //认证名单
                         //.antMatchers("/api/fl/selectFlDetailList","/api/fl/addFlDetail","/api/fl/selectUserlList").authenticated()
                         //其余

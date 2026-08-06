@@ -12,8 +12,10 @@ public interface RordersService {
     public List<Orders> checkExportList(Orders orders);
     public List<Orders> checkMoreDetail(Orders orders);
     public boolean HC_addOrders(Orders orders);
+    public boolean YY_addOrders(Orders orders);
     public Map<String,Object> checkLogs(Orders orders);
     public Map<String,Object> HC_checkLogs(Orders orders);
+    public Map<String,Object> YY_checkLogs(Orders orders);
     public boolean completeMore (List<Orders> orderslist);
     public boolean completeDelMore (Orders orders);
     public List<Orders> checkMoreDbView (Orders orders);

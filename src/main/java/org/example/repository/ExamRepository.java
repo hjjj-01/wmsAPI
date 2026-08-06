@@ -3,8 +3,13 @@ package org.example.repository;
 import org.example.model.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -127,8 +132,23 @@ public class ExamRepository {
     // ==================== 考试管理 ====================
 
     public int addPaper(ExamPaper p) {
-        String sql = "insert into exam_paper (title, duration, total_score, status) values (?,?,?,?)";
-        return jdbcTemplate.update(sql, p.getTitle(), p.getDuration(), p.getTotalScore(), p.getStatus());
+        String sql = "insert into exam_paper (title, duration, total_score, pass_score, status) values (?,?,?,?,?)";
+        return jdbcTemplate.update(sql, p.getTitle(), p.getDuration(), p.getTotalScore(), p.getPassScore(), p.getStatus());
+    }
+
+    public Integer addPaperAndGetId(ExamPaper p) {
+        String sql = "insert into exam_paper (title, duration, total_score, pass_score, status) values (?,?,?,?,?)";
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            java.sql.PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, p.getTitle());
+            ps.setObject(2, p.getDuration());
+            ps.setObject(3, p.getTotalScore());
+            ps.setObject(4, p.getPassScore());
+            ps.setObject(5, p.getStatus());
+            return ps;
+        }, keyHolder);
+        return keyHolder.getKey() == null ? null : keyHolder.getKey().intValue();
     }
 
     public Integer getLastInsertId() {
@@ -154,6 +174,12 @@ public class ExamRepository {
             if (hasSet) sql.append(", ");
             sql.append("total_score=?");
             params.add(p.getTotalScore());
+            hasSet = true;
+        }
+        if (p.getPassScore() != null) {
+            if (hasSet) sql.append(", ");
+            sql.append("pass_score=?");
+            params.add(p.getPassScore());
             hasSet = true;
         }
         if (p.getStatus() != null) {
@@ -188,6 +214,7 @@ public class ExamRepository {
             p.setTitle(rs.getString("title"));
             p.setDuration(rs.getInt("duration"));
             p.setTotalScore(rs.getInt("total_score"));
+            p.setPassScore(rs.getInt("pass_score"));
             p.setStatus(rs.getInt("status"));
             p.setQuestionCount(rs.getInt("question_count"));
             p.setCreateTime(rs.getString("create_time"));
@@ -212,7 +239,8 @@ public class ExamRepository {
                     p.setId(rs.getInt("id"));
                     p.setTitle(rs.getString("title"));
                     p.setDuration(rs.getInt("duration"));
-                    p.setTotalScore(rs.getInt("total_score"));
+            p.setTotalScore(rs.getInt("total_score"));
+            p.setPassScore(rs.getInt("pass_score"));
                     p.setStatus(rs.getInt("status"));
                     p.setQuestionCount(rs.getInt("question_count"));
                     return p;
@@ -252,7 +280,6 @@ public class ExamRepository {
                     u.setName(rs.getString("name"));
                     u.setCode(rs.getString("code"));
                     u.setType(rs.getString("type"));
-                    u.setPassword(rs.getString("password"));
                     return u;
                 });
         return list.isEmpty() ? null : list.get(0);
@@ -270,6 +297,45 @@ public class ExamRepository {
                     return u;
                 });
         return list.isEmpty() ? null : list.get(0);
+    }
+
+    public ExamUser examinerLogin(String name, String password) {
+        List<ExamUser> list = jdbcTemplate.query(
+                "select * from exam_user where name=? and password=? and type='examiner'",
+                new Object[]{name, password}, (rs, rowNum) -> {
+                    ExamUser u = new ExamUser();
+                    u.setId(rs.getInt("id"));
+                    u.setName(rs.getString("name"));
+                    u.setCode(rs.getString("code"));
+                    u.setType(rs.getString("type"));
+                    return u;
+                });
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public List<ExamUser> listExaminers() {
+        return jdbcTemplate.query("select id,name,code,type,create_time from exam_user where type='examiner' order by id desc",
+                (rs, rowNum) -> {
+                    ExamUser u = new ExamUser();
+                    u.setId(rs.getInt("id"));
+                    u.setName(rs.getString("name"));
+                    u.setCode(rs.getString("code"));
+                    u.setType(rs.getString("type"));
+                    u.setCreateTime(rs.getString("create_time"));
+                    return u;
+                });
+    }
+
+    public int updateExaminer(Integer id, String name, String code, String password) {
+        if (password == null || password.trim().isEmpty()) {
+            return jdbcTemplate.update("update exam_user set name=?, code=? where id=? and type='examiner'", name, code, id);
+        }
+        return jdbcTemplate.update("update exam_user set name=?, code=?, password=? where id=? and type='examiner'",
+                name, code, password, id);
+    }
+
+    public int deleteExaminer(Integer id) {
+        return jdbcTemplate.update("delete from exam_user where id=? and type='examiner'", id);
     }
 
     public int addUser(ExamUser user) {
@@ -298,8 +364,72 @@ public class ExamRepository {
         return jdbcTemplate.update(sql, r.getPaperId(), r.getPaperTitle(), r.getUserId(), r.getUserName(), r.getUserCode(), r.getStatus(), r.getStartTime());
     }
 
+    public Integer addRecordAndGetId(ExamRecord r) {
+        String sql = "insert into exam_record (paper_id, paper_title, user_id, user_name, user_code, status, start_time) values (?,?,?,?,?,?,?)";
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            java.sql.PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setObject(1, r.getPaperId());
+            ps.setString(2, r.getPaperTitle());
+            ps.setObject(3, r.getUserId());
+            ps.setString(4, r.getUserName());
+            ps.setString(5, r.getUserCode());
+            ps.setString(6, r.getStatus());
+            ps.setString(7, r.getStartTime());
+            return ps;
+        }, keyHolder);
+        return keyHolder.getKey() == null ? null : keyHolder.getKey().intValue();
+    }
+
     public Integer getLastRecordId() {
         return jdbcTemplate.queryForObject("select last_insert_id()", Integer.class);
+    }
+
+    public Integer getRecordIdByUserAndPaper(Integer paperId, Integer userId, String userName, String userCode) {
+        String sql = "select id from exam_record where paper_id=? and " +
+                (userId != null ? "user_id=?" : "user_name=? and coalesce(user_code,'')=?") +
+                " order by id desc limit 1";
+        List<Object> params = new ArrayList<>();
+        params.add(paperId);
+        if (userId != null) {
+            params.add(userId);
+        } else {
+            params.add(userName);
+            params.add(userCode == null ? "" : userCode);
+        }
+        List<Integer> ids = jdbcTemplate.query(sql, params.toArray(), (rs, rowNum) -> rs.getInt("id"));
+        return ids.isEmpty() ? null : ids.get(0);
+    }
+
+    public ExamRecord getUserPaperRecord(Integer paperId, Integer userId, String userName, String userCode) {
+        String sql = "select * from exam_record where paper_id=? and " +
+                (userId != null ? "user_id=?" : "user_name=? and coalesce(user_code,'')=?") +
+                " order by id desc limit 1";
+        List<Object> params = new ArrayList<>();
+        params.add(paperId);
+        if (userId != null) {
+            params.add(userId);
+        } else {
+            params.add(userName);
+            params.add(userCode == null ? "" : userCode);
+        }
+        List<ExamRecord> list = jdbcTemplate.query(sql, params.toArray(), (rs, rowNum) -> {
+            ExamRecord r = new ExamRecord();
+            r.setId(rs.getInt("id"));
+            r.setPaperId(rs.getInt("paper_id"));
+            r.setStatus(rs.getString("status"));
+            r.setStartTime(rs.getString("start_time"));
+            r.setUserName(rs.getString("user_name"));
+            return r;
+        });
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public int completeRecord(Integer recordId, Integer score, String endTime, Integer durationUsed) {
+        return jdbcTemplate.update(
+                "update exam_record set score=?, end_time=?, duration_used=?, status='completed' " +
+                        "where id=? and status='in_progress'",
+                score, endTime, durationUsed, recordId);
     }
 
     public int updateRecordScore(Integer recordId, Integer score, String endTime, Integer durationUsed) {
@@ -350,11 +480,14 @@ public class ExamRepository {
             r.setPaperTitle(rs.getString("paper_title"));
             r.setUserName(rs.getString("user_name"));
             r.setUserCode(rs.getString("user_code"));
+            r.setExaminerId((Integer) rs.getObject("examiner_id"));
+            r.setExaminerName(rs.getString("examiner_name"));
             r.setScore(rs.getInt("score"));
             r.setStatus(rs.getString("status"));
             r.setStartTime(rs.getString("start_time"));
             r.setEndTime(rs.getString("end_time"));
             r.setDurationUsed(rs.getInt("duration_used"));
+            r.setCreateTime(rs.getString("create_time"));
             return r;
         });
     }
@@ -374,7 +507,8 @@ public class ExamRepository {
     }
 
     public ExamRecord getRecordById(Integer id) {
-        List<ExamRecord> list = jdbcTemplate.query("select * from exam_record where id=?",
+        List<ExamRecord> list = jdbcTemplate.query(
+                "select r.*, p.pass_score from exam_record r left join exam_paper p on p.id=r.paper_id where r.id=?",
                 new Object[]{id}, (rs, rowNum) -> {
                     ExamRecord r = new ExamRecord();
                     r.setId(rs.getInt("id"));
@@ -383,7 +517,10 @@ public class ExamRepository {
                     r.setUserId(rs.getInt("user_id"));
                     r.setUserName(rs.getString("user_name"));
                     r.setUserCode(rs.getString("user_code"));
+                    r.setExaminerId((Integer) rs.getObject("examiner_id"));
+                    r.setExaminerName(rs.getString("examiner_name"));
                     r.setScore(rs.getInt("score"));
+                    r.setPassScore(rs.getInt("pass_score"));
                     r.setStatus(rs.getString("status"));
                     r.setStartTime(rs.getString("start_time"));
                     r.setEndTime(rs.getString("end_time"));
@@ -394,8 +531,16 @@ public class ExamRepository {
     }
 
     public List<ExamRecord> getUserRecords(Integer userId, String userName) {
-        String sql = "select * from exam_record where user_id=? or user_name=? order by id desc";
-        return jdbcTemplate.query(sql, new Object[]{userId, userName}, (rs, rowNum) -> {
+        String sql;
+        Object[] params;
+        if (userId != null) {
+            sql = "select * from exam_record where user_id=? order by id desc";
+            params = new Object[]{userId};
+        } else {
+            sql = "select * from exam_record where user_name=? order by id desc";
+            params = new Object[]{userName};
+        }
+        return jdbcTemplate.query(sql, params, (rs, rowNum) -> {
             ExamRecord r = new ExamRecord();
             r.setId(rs.getInt("id"));
             r.setPaperId(rs.getInt("paper_id"));
@@ -404,8 +549,98 @@ public class ExamRepository {
             r.setStartTime(rs.getString("start_time"));
             r.setEndTime(rs.getString("end_time"));
             r.setDurationUsed(rs.getInt("duration_used"));
+            r.setCreateTime(rs.getString("create_time"));
             return r;
         });
+    }
+
+    public boolean isQuestionInPaper(Integer paperId, Integer questionId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "select count(*) from exam_paper_question where paper_id=? and question_id=?",
+                new Object[]{paperId, questionId}, Integer.class);
+        return count != null && count > 0;
+    }
+
+    public List<ExamPractical> listPracticalByRecord(Integer recordId) {
+        String sql = "select ep.*, q.title as question_title, q.score as question_score, " +
+                "e.name as examiner_name " +
+                "from exam_practical ep left join exam_question q on q.id=ep.question_id " +
+                "left join exam_user e on e.id=ep.examiner_id " +
+                "where ep.record_id=? order by ep.id";
+        return jdbcTemplate.query(sql, new Object[]{recordId}, (rs, rowNum) -> {
+            ExamPractical p = new ExamPractical();
+            p.setId(rs.getInt("id"));
+            p.setRecordId(rs.getInt("record_id"));
+            p.setQuestionId(rs.getInt("question_id"));
+            p.setExaminerId((Integer) rs.getObject("examiner_id"));
+            p.setExaminerName(rs.getString("examiner_name"));
+            p.setScore(rs.getInt("score"));
+            p.setStatus(rs.getString("status"));
+            p.setPhotos(rs.getString("photos"));
+            p.setRemark(rs.getString("remark"));
+            p.setCompletedAt(rs.getString("completed_at"));
+            p.setQuestionTitle(rs.getString("question_title"));
+            p.setQuestionScore(rs.getInt("question_score"));
+            return p;
+        });
+    }
+
+    public int initPracticalForRecord(Integer recordId, Integer paperId) {
+        return jdbcTemplate.update(
+                "insert ignore into exam_practical (record_id, question_id, score, status) " +
+                        "select ?, question_id, 0, 'pending' from exam_paper_question pq " +
+                        "join exam_question q on q.id=pq.question_id " +
+                        "where pq.paper_id=? and q.type='practical'",
+                recordId, paperId);
+    }
+
+    public int completePractical(Integer id, Integer examinerId, Integer score, String photos, String remark) {
+        return jdbcTemplate.update(
+                "update exam_practical set examiner_id=?, score=?, status='completed', photos=?, remark=?, completed_at=? where id=?",
+                examinerId, score, photos, remark, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")), id);
+    }
+
+    public int assignExaminerToRecord(Integer practicalId, Integer examinerId) {
+        return jdbcTemplate.update(
+                "update exam_record r join exam_practical p on p.record_id=r.id " +
+                        "join exam_user u on u.id=? set r.examiner_id=?, r.examiner_name=u.name where p.id=?",
+                examinerId, examinerId, practicalId);
+    }
+
+    public int updatePracticalScore(Integer id, Integer score) {
+        return jdbcTemplate.update("update exam_practical set score=? where id=?", score, id);
+    }
+
+    public ExamPractical getPracticalById(Integer id) {
+        List<ExamPractical> list = jdbcTemplate.query(
+                "select ep.*, q.title as question_title, q.score as question_score, e.name as examiner_name " +
+                        "from exam_practical ep left join exam_question q on q.id=ep.question_id " +
+                        "left join exam_user e on e.id=ep.examiner_id where ep.id=?",
+                new Object[]{id}, (rs, rowNum) -> {
+                    ExamPractical p = new ExamPractical();
+                    p.setId(rs.getInt("id"));
+                    p.setRecordId(rs.getInt("record_id"));
+                    p.setQuestionId(rs.getInt("question_id"));
+                    p.setExaminerId((Integer) rs.getObject("examiner_id"));
+                    p.setExaminerName(rs.getString("examiner_name"));
+                    p.setScore(rs.getInt("score"));
+                    p.setStatus(rs.getString("status"));
+                    p.setPhotos(rs.getString("photos"));
+                    p.setRemark(rs.getString("remark"));
+                    p.setCompletedAt(rs.getString("completed_at"));
+                    p.setQuestionTitle(rs.getString("question_title"));
+                    p.setQuestionScore(rs.getInt("question_score"));
+                    return p;
+                });
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public List<ExamRecord> listExaminerRecords(Integer paperId) {
+        return listRecords(paperId, null, 1, 1000);
+    }
+
+    public List<ExamPaper> listPublishedPapers() {
+        return listPapers(1, 1, 1000);
     }
 
     // ==================== 答案管理 ====================
@@ -416,13 +651,23 @@ public class ExamRepository {
     }
 
     public List<Map<String, Object>> listAnswersByRecord(Integer recordId) {
-        String sql = "select a.*, q.title, q.type from exam_answer a left join exam_question q on a.question_id = q.id where a.record_id=?";
+        String sql = "select a.*, q.title, q.type from exam_answer a left join exam_question q on a.question_id = q.id " +
+                "where a.record_id=? and (q.type is null or q.type <> 'practical')";
         return jdbcTemplate.queryForList(sql, recordId);
     }
 
     public int updateAnswerScore(Integer answerId, Integer score) {
-        String sql = "update exam_answer set score=?, is_correct=1 where id=?";
-        return jdbcTemplate.update(sql, score, answerId);
+        String sql = "update exam_answer set score=?, is_correct=? where id=?";
+        return jdbcTemplate.update(sql, score, score != null && score > 0 ? 1 : 0, answerId);
+    }
+
+    public Map<String, Object> getAnswerByIdAndRecord(Integer answerId, Integer recordId) {
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "select a.*, q.type, q.score as question_score from exam_answer a " +
+                        "left join exam_question q on q.id=a.question_id " +
+                        "where a.id=? and a.record_id=?",
+                answerId, recordId);
+        return rows.isEmpty() ? null : rows.get(0);
     }
 
     public int sumRecordScore(Integer recordId) {
@@ -430,5 +675,22 @@ public class ExamRepository {
                 "select coalesce(sum(score),0) from exam_answer where record_id=?",
                 new Object[]{recordId}, Integer.class);
         return sum == null ? 0 : sum;
+    }
+
+    public int sumAllRecordScore(Integer recordId) {
+        Integer answerSum = jdbcTemplate.queryForObject(
+                "select coalesce(sum(score),0) from exam_answer where record_id=?",
+                new Object[]{recordId}, Integer.class);
+        Integer practicalSum = jdbcTemplate.queryForObject(
+                "select coalesce(sum(score),0) from exam_practical where record_id=?",
+                new Object[]{recordId}, Integer.class);
+        return (answerSum == null ? 0 : answerSum) + (practicalSum == null ? 0 : practicalSum);
+    }
+
+    public int deletePracticalAnswers(Integer recordId) {
+        return jdbcTemplate.update(
+                "delete a from exam_answer a join exam_question q on q.id=a.question_id " +
+                        "where a.record_id=? and q.type='practical'",
+                recordId);
     }
 }

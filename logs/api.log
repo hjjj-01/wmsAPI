@@ -1,0 +1,2 @@
+2026-08-05 17:26:26.912 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/login] 请求参数: org.example.model.User@7178268b
+2026-08-05 17:26:27.700 [http-nio-8080-exec-1] INFO  o.e.controller.AccessoriesController - [/login] 执行成功

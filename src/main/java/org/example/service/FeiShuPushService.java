@@ -4,14 +4,19 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
 
 public class FeiShuPushService {
     @Value("${feishu.webhookFL}")
-    private String webhook;
+    private String webhookFL;
+    @Value("${feishu.webhookStockTake}")
+    private String webhookStockTake;
     private final RestTemplate restTemplate = new RestTemplate();
 
     public void sendFlNoToZT(String content) {
@@ -25,11 +30,30 @@ public class FeiShuPushService {
 
         // 2. 发送请求
         try {
-            String response = restTemplate.postForObject(webhook, body, String.class);
+            String response = restTemplate.postForObject(webhookFL, body, String.class);
             System.out.println("飞书推送返回: " + response);
         } catch (Exception e) {
             System.err.println("推送失败: " + e.getMessage());
         }
     }
+    public void sendToBitable(String flAllName, BigDecimal realNumber,String remark) {
+        // 直接发字段，不要 msg_type / content 包装
+        Map<String, Object> body = new HashMap<>();
+        body.put("flAllName", flAllName);
+        body.put("realNumber", realNumber);
+        body.put("remark",remark);
+
+        try {
+            String response = restTemplate.postForObject(
+                    webhookStockTake,   // 注意：这是多维表格的 webhook 地址，不是机器人的
+                    body,
+                    String.class
+            );
+            System.out.println("多维表格返回: " + response);
+        } catch (Exception e) {
+            System.err.println("写入失败: " + e.getMessage());
+        }
+    }
+
 
 }

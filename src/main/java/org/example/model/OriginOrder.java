@@ -31,6 +31,15 @@ public class OriginOrder {
     private String logisticsCode;
     private String imageUrl;
     private Integer isOutNo;
+    private List<Accessories> items;
+
+    public List<Accessories> getItems() {
+        return items;
+    }
+
+    public void setItems(List<Accessories> items) {
+        this.items = items;
+    }
 
     public Integer getIsOutNo() {
         return isOutNo;
@@ -256,5 +265,30 @@ public class OriginOrder {
 
     public void setAccessoriesList(List<Accessories> accessoriesList) {
         this.accessoriesList = accessoriesList;
+    }
+
+    @Override
+    public String toString() {
+        return "OriginOrder{" +
+                "id=" + id +
+                ", sourceNo='" + sourceNo + '\'' +
+                ", targetStyle='" + targetStyle + '\'' +
+                ", count='" + count + '\'' +
+                ", factory='" + factory + '\'' +
+                ", complete=" + complete +
+                ", outStorageCode='" + outStorageCode + '\'' +
+                ", pickingNo='" + pickingNo + '\'' +
+                ", pickingOperator='" + pickingOperator + '\'' +
+                ", isCollect=" + isCollect +
+                ", storageCode='" + storageCode + '\'' +
+                ", shipCode='" + shipCode + '\'' +
+                ", pickId=" + pickId +
+                ", logisticsCode='" + logisticsCode + '\'' +
+                ", isOutNo=" + isOutNo +
+                ", createTime='" + createTime + '\'' +
+                ", createOperator='" + createOperator + '\'' +
+                ", pageSize=" + pageSize +
+                ", pageNum=" + pageNum +
+                '}';
     }
 }

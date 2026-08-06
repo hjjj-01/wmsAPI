@@ -56,11 +56,101 @@ public class RordersRepository {
             return 0;
         }
     }
+    public int YY_addOrders(Orders orders){
+        String sql = "insert into yy_repair_table (sku, productNum ,createTime,cstyle,remark,orderStatus,company_id) values (?,?,?,?,?,?,?)";
+        try{
+            return jdbcTemplate.update(
+                    sql,
+                    orders.getSku(),
+                    orders.getProductNum(),
+                    orders.getCreateTime(),
+                    orders.getCstyle(),
+                    orders.getRemark(),
+                    orders.getOrderStatus(),
+                    orders.getCompanyId()
+            );
+        }catch (Exception e){
+            e.printStackTrace();
+            return 0;
+        }
+    }
     //旧版本普达查询
     public Map<String,Object> checkLogs(Orders orders, Long offset, Long pageSize){
         Map<String,Object> result = new HashMap<>();
         StringBuilder sql = new StringBuilder("select * from repair_sku_view where 1=1 ");
         StringBuilder countSql = new StringBuilder("select count(*) from repair_sku_view where 1=1 ");
+        List<Object> params = new ArrayList<>();
+        List<Object> countParams = new ArrayList<>();
+
+        try {
+            // 拼接查询条件
+            if(orders.getCreateTime() != null && !orders.getCreateTime().isEmpty()
+                    && orders.getStatusTime() != null && !orders.getStatusTime().isEmpty()){
+                sql.append(" and createTime between ? and ? ");
+                countSql.append(" and createTime between ? and ? ");
+                params.add(orders.getCreateTime());
+                params.add(orders.getStatusTime());
+                countParams.add(orders.getCreateTime());
+                countParams.add(orders.getStatusTime());
+            }
+            if(orders.getSku() != null && !orders.getSku().isEmpty()){
+                sql.append(" and sku = ? ");
+                countSql.append(" and sku = ? ");
+                params.add(orders.getSku());
+                countParams.add(orders.getSku());
+            }
+            if(orders.getOrderStatus() != null && !orders.getOrderStatus().isEmpty()){
+                sql.append(" and orderStatus = ? ");
+                countSql.append(" and orderStatus = ? ");
+                params.add(orders.getOrderStatus());
+                countParams.add(orders.getOrderStatus());
+            }
+            if(orders.getBadReason() != null && !orders.getBadReason().isEmpty()){
+                sql.append(" and badReason = ? ");
+                countSql.append(" and badReason = ? ");
+                params.add(orders.getBadReason());
+                countParams.add(orders.getBadReason());
+            }
+
+            // 排序 + 分页
+            sql.append(" order by createTime desc limit ?, ? ");
+            params.add(offset);
+            params.add(pageSize);
+
+            // 查询当前页数据
+            List<Orders> list = jdbcTemplate.query(sql.toString(),
+                    (rs, rowNum) -> {
+                        Orders orders1 = new Orders();
+                        orders1.setSku(rs.getString("sku"));
+                        orders1.setProductNum(rs.getLong("productNum"));
+                        orders1.setCreateTime(rs.getString("createTime"));
+                        orders1.setCstyle(rs.getString("cstyle"));
+                        orders1.setRemark(rs.getString("remark"));
+                        orders1.setOrderStatus(rs.getString("orderStatus"));
+                        orders1.setShopName(rs.getString("shop_name"));
+                        orders1.setCompanyShort(rs.getString("company_short"));
+                        orders1.setBadReason(rs.getString("badReason"));
+                        return orders1;
+                    }, params.toArray());
+
+            // 查询总记录数
+            Integer total = jdbcTemplate.queryForObject(countSql.toString(), countParams.toArray(), Integer.class);
+
+            result.put("list", list);
+            result.put("total", total == null ? 0 : total);
+            return result;
+
+        } catch (Exception e){
+            e.printStackTrace();
+            result.put("list", new ArrayList<>());
+            result.put("total", 0);
+            return result;
+        }
+    }
+    public Map<String,Object> YY_checkLogs(Orders orders, Long offset, Long pageSize){
+        Map<String,Object> result = new HashMap<>();
+        StringBuilder sql = new StringBuilder("select * from yy_repair_sku_view where 1=1 ");
+        StringBuilder countSql = new StringBuilder("select count(*) from yy_repair_sku_view where 1=1 ");
         List<Object> params = new ArrayList<>();
         List<Object> countParams = new ArrayList<>();
 

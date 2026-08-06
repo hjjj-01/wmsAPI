@@ -53,6 +53,33 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    @PostMapping("/YY_setOrders")
+    public ResponseEntity<Map<String,Object>> YY_addOrders(@RequestBody Orders orders){
+        Map<String,Object> response = new HashMap<>();
+        try{
+            if(orders == null){
+                response.put("success",false);
+                response.put("message","数据传输错误");
+                return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+            }
+
+            boolean result = rordersService.YY_addOrders(orders);
+            if(result){
+                response.put("success",true);
+                response.put("message","登记成功");
+                return new ResponseEntity<>(response,HttpStatus.OK);
+            }else{
+                response.put("success",false);
+                response.put("message","登记失败");
+                return new ResponseEntity<>(response,HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }catch(Exception e){
+            e.printStackTrace();
+            response.put("success",false);
+            response.put("message","服务器错误：" + e.getMessage());
+            return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
+        }
+    }
     @PostMapping("/HC_setOrders")
     public ResponseEntity<Map<String,Object>> HC_addOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -109,6 +136,29 @@ public class RorderController {
         Map<String,Object> response = new HashMap<>();
         try{
             Map<String,Object> orderlist = rordersService.HC_checkLogs(orders);
+            if(orderlist != null){
+                response.put("success",true);
+                response.put("message","查询成功");
+                response.put("data",orderlist);
+                return new ResponseEntity<>(response,HttpStatus.OK);
+
+            }else{
+                response.put("success",false);
+                response.put("message","查询失败");
+                return new ResponseEntity<>(response,HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+
+        }catch (Exception e){
+            response.put("success",false);
+            response.put("message",e.getMessage());
+            return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
+        }
+    }
+    @PostMapping("/YY_checkLogs")
+    public ResponseEntity<Map<String,Object>> YY_checkOrders(@RequestBody Orders orders){
+        Map<String,Object> response = new HashMap<>();
+        try{
+            Map<String,Object> orderlist = rordersService.YY_checkLogs(orders);
             if(orderlist != null){
                 response.put("success",true);
                 response.put("message","查询成功");

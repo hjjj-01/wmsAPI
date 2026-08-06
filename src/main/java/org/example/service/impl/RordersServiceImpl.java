@@ -30,6 +30,10 @@ public class RordersServiceImpl implements RordersService {
         int result = rordersRepository.HC_addOrders(orders);
         return result>0;
     }
+    public boolean YY_addOrders(Orders orders) {
+        int result = rordersRepository.YY_addOrders(orders);
+        return result>0;
+    }
 
     public Map<String,Object> checkLogs(Orders orders){
         Long pageNum = orders.getPageNum() == null ? 1 : orders.getPageNum();
@@ -37,6 +41,13 @@ public class RordersServiceImpl implements RordersService {
         Long offset = (pageNum - 1) * pageSize;
 
         return  rordersRepository.checkLogs(orders,offset, pageSize);
+    }
+    public Map<String,Object> YY_checkLogs(Orders orders){
+        Long pageNum = orders.getPageNum() == null ? 1 : orders.getPageNum();
+        Long pageSize = orders.getPageSize() == null ? 100 : orders.getPageSize();
+        Long offset = (pageNum - 1) * pageSize;
+
+        return  rordersRepository.YY_checkLogs(orders,offset, pageSize);
     }
     public Map<String,Object> HC_checkLogs(Orders orders){
         Long pageNum = orders.getPageNum() == null ? 1 : orders.getPageNum();

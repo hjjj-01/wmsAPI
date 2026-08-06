@@ -163,4 +163,25 @@ public class Fabric {
     public void setFabricWeight(String fabricWeight) {
         this.fabricWeight = fabricWeight;
     }
+
+    @Override
+    public String toString() {
+        return "Fabric{" +
+                "fabricId='" + fabricId + '\'' +
+                ", fabricCode='" + fabricCode + '\'' +
+                ", fabricName='" + fabricName + '\'' +
+                ", fabricAllName='" + fabricAllName + '\'' +
+                ", fabricColor='" + fabricColor + '\'' +
+                ", fabricSpec='" + fabricSpec + '\'' +
+                ", fabricWeight='" + fabricWeight + '\'' +
+                ", vatNo='" + vatNo + '\'' +
+                ", fabricWidth='" + fabricWidth + '\'' +
+                ", fabricNumber=" + fabricNumber +
+                ", fabricUnit='" + fabricUnit + '\'' +
+                ", fabricBoxCode='" + fabricBoxCode + '\'' +
+                ", storageCode='" + storageCode + '\'' +
+                ", complete=" + complete +
+                ", createOperator='" + createOperator + '\'' +
+                '}';
+    }
 }
