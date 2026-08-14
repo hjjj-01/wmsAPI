@@ -842,6 +842,20 @@ public class AccessoriesRepository {
         return jdbcTemplate.queryForObject(sql, new Object[]{accessories.getFlCode(),accessories.getStorageCode()},Integer.class);
     }
 
+    public List<Accessories> selectAwaitCode(Accessories accessories){
+        String sql = "select * from fl_out_storage_detail_view where fl_code = ? and is_assign = 0 and complete > 0 and stock_number > 0 ";
+        return jdbcTemplate.query(sql,new Object[]{accessories.getFlCode()}, ((rs, rowNum) -> {
+            Accessories accessories1 = new Accessories();
+            accessories1.setStorageCode(rs.getString("source_no"));
+            accessories1.setCreateTime(rs.getString("create_time"));
+            accessories1.setFlName(rs.getString("fl_name"));
+            accessories1.setFlColor(rs.getString("fl_color"));
+            accessories1.setFlType(rs.getString("fl_type"));
+            accessories1.setStockNumber(rs.getBigDecimal("stock_number"));
+            return accessories1;
+        }));
+    }
+
     public int insertAccessoriesStorage(Accessories accessories,Integer storage_id){
         String sql = "insert into fl_inventory_table (fl_code,storage_code,storage_number,complete,fl_storage_id) values (?,?,?,?,?)";
         return jdbcTemplate.update(sql, accessories.getFlCode(), accessories.getStorageCode(), accessories.getStorageNumber(), 1,storage_id);
@@ -3612,6 +3626,11 @@ public class AccessoriesRepository {
     public int completeCheckTask(Accessories accessories){
         String sql = "UPDATE fl_stocktaking_table SET complete = 2 , end_time = ? ,realNumber = ?,remark = ?WHERE fl_stocktaking_id = ?";
         return jdbcTemplate.update(sql, accessories.getEndTime(),accessories.getRealNumber(),accessories.getRemark(),accessories.getId());
+    }
+
+    public int updateUserStatus(Accessories accessories){
+        String sql = "UPDATE user_table SET user_status = 0 WHERE user_id = ?";
+        return jdbcTemplate.update(sql, accessories.getId());
     }
 
 

@@ -280,6 +280,7 @@ public class ExamRepository {
                     u.setName(rs.getString("name"));
                     u.setCode(rs.getString("code"));
                     u.setType(rs.getString("type"));
+                    u.setExaminerScore((Integer) rs.getObject("examiner_score"));
                     return u;
                 });
         return list.isEmpty() ? null : list.get(0);
@@ -294,6 +295,7 @@ public class ExamRepository {
                     u.setName(rs.getString("name"));
                     u.setCode(rs.getString("code"));
                     u.setType(rs.getString("type"));
+                    u.setExaminerScore((Integer) rs.getObject("examiner_score"));
                     return u;
                 });
         return list.isEmpty() ? null : list.get(0);
@@ -308,30 +310,46 @@ public class ExamRepository {
                     u.setName(rs.getString("name"));
                     u.setCode(rs.getString("code"));
                     u.setType(rs.getString("type"));
+                    u.setExaminerScore((Integer) rs.getObject("examiner_score"));
                     return u;
                 });
         return list.isEmpty() ? null : list.get(0);
     }
 
     public List<ExamUser> listExaminers() {
-        return jdbcTemplate.query("select id,name,code,type,create_time from exam_user where type='examiner' order by id desc",
+        return jdbcTemplate.query("select id,name,code,type,examiner_score,create_time from exam_user where type='examiner' order by id desc",
                 (rs, rowNum) -> {
                     ExamUser u = new ExamUser();
                     u.setId(rs.getInt("id"));
                     u.setName(rs.getString("name"));
                     u.setCode(rs.getString("code"));
                     u.setType(rs.getString("type"));
+                    u.setExaminerScore((Integer) rs.getObject("examiner_score"));
                     u.setCreateTime(rs.getString("create_time"));
                     return u;
                 });
     }
 
     public int updateExaminer(Integer id, String name, String code, String password) {
-        if (password == null || password.trim().isEmpty()) {
-            return jdbcTemplate.update("update exam_user set name=?, code=? where id=? and type='examiner'", name, code, id);
+        return updateExaminer(id, name, code, password, null);
+    }
+
+    public int updateExaminer(Integer id, String name, String code, String password, Integer examinerScore) {
+        StringBuilder sql = new StringBuilder("update exam_user set name=?, code=?");
+        List<Object> params = new ArrayList<>();
+        params.add(name);
+        params.add(code);
+        if (password != null && !password.trim().isEmpty()) {
+            sql.append(", password=?");
+            params.add(password);
         }
-        return jdbcTemplate.update("update exam_user set name=?, code=?, password=? where id=? and type='examiner'",
-                name, code, password, id);
+        if (examinerScore != null) {
+            sql.append(", examiner_score=?");
+            params.add(Math.max(0, Math.min(10, examinerScore)));
+        }
+        sql.append(" where id=? and type='examiner'");
+        params.add(id);
+        return jdbcTemplate.update(sql.toString(), params.toArray());
     }
 
     public int deleteExaminer(Integer id) {
@@ -339,8 +357,11 @@ public class ExamRepository {
     }
 
     public int addUser(ExamUser user) {
-        return jdbcTemplate.update("insert into exam_user (name, code, type, password) values (?,?,?,?)",
-                user.getName(), user.getCode(), user.getType(), user.getPassword());
+        Integer score = "examiner".equals(user.getType())
+                ? (user.getExaminerScore() == null ? 10 : Math.max(0, Math.min(10, user.getExaminerScore())))
+                : null;
+        return jdbcTemplate.update("insert into exam_user (name, code, type, password, examiner_score) values (?,?,?,?,?)",
+                user.getName(), user.getCode(), user.getType(), user.getPassword(), score);
     }
 
     public ExamUser getUserByNameCode(String name, String code) {
@@ -352,6 +373,7 @@ public class ExamRepository {
                     u.setName(rs.getString("name"));
                     u.setCode(rs.getString("code"));
                     u.setType(rs.getString("type"));
+                    u.setExaminerScore((Integer) rs.getObject("examiner_score"));
                     return u;
                 });
         return list.isEmpty() ? null : list.get(0);
@@ -692,5 +714,311 @@ public class ExamRepository {
                 "delete a from exam_answer a join exam_question q on q.id=a.question_id " +
                         "where a.record_id=? and q.type='practical'",
                 recordId);
+    }
+
+    // ==================== 账号管理（原考官账号 -> 账号管理） ====================
+
+    public ExamUser getUserByName(String name) {
+        List<ExamUser> list = jdbcTemplate.query(
+                "select * from exam_user where name=?",
+                new Object[]{name}, (rs, rowNum) -> {
+                    ExamUser u = new ExamUser();
+                    u.setId(rs.getInt("id"));
+                    u.setName(rs.getString("name"));
+                    u.setCode(rs.getString("code"));
+                    u.setType(rs.getString("type"));
+                    u.setIdentity(rs.getString("identity"));
+                    u.setExaminerScore((Integer) rs.getObject("examiner_score"));
+                    return u;
+                });
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public List<ExamUser> listAccounts(String keyword, Integer pageNum, Integer pageSize) {
+        StringBuilder sql = new StringBuilder("select id,name,code,type,identity,examiner_score,create_time from exam_user where 1=1");
+        List<Object> params = new ArrayList<>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" and (name like concat('%',?,'%') or code like concat('%',?,'%') or identity like concat('%',?,'%'))");
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+        }
+        sql.append(" order by id desc limit ?,?");
+        params.add((pageNum - 1) * pageSize);
+        params.add(pageSize);
+        return jdbcTemplate.query(sql.toString(), params.toArray(), (rs, rowNum) -> {
+            ExamUser u = new ExamUser();
+            u.setId(rs.getInt("id"));
+            u.setName(rs.getString("name"));
+            u.setCode(rs.getString("code"));
+            u.setType(rs.getString("type"));
+            u.setIdentity(rs.getString("identity"));
+            u.setExaminerScore((Integer) rs.getObject("examiner_score"));
+            u.setCreateTime(rs.getString("create_time"));
+            return u;
+        });
+    }
+
+    public int countAccounts(String keyword) {
+        StringBuilder sql = new StringBuilder("select count(*) from exam_user where 1=1");
+        List<Object> params = new ArrayList<>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" and (name like concat('%',?,'%') or code like concat('%',?,'%') or identity like concat('%',?,'%'))");
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+        }
+        return jdbcTemplate.queryForObject(sql.toString(), params.toArray(), Integer.class);
+    }
+
+    public int addAccount(ExamUser u) {
+        Integer score = "examiner".equals(u.getType())
+                ? (u.getExaminerScore() == null ? 10 : Math.max(0, Math.min(10, u.getExaminerScore())))
+                : null;
+        return jdbcTemplate.update(
+                "insert into exam_user (name, code, type, password, identity, examiner_score, create_time) values (?,?,?,?,?,?,?)",
+                u.getName(), u.getCode(), u.getType(), u.getPassword(), u.getIdentity(), score, u.getCreateTime());
+    }
+
+    public int updateAccount(Integer id, String name, String code, String password, String type, String identity) {
+        return updateAccount(id, name, code, password, type, identity, null);
+    }
+
+    public int updateAccount(Integer id, String name, String code, String password, String type,
+                             String identity, Integer examinerScore) {
+        StringBuilder sql = new StringBuilder("update exam_user set name=?, code=?, type=?, identity=?");
+        List<Object> params = new ArrayList<>();
+        params.add(name);
+        params.add(code);
+        params.add(type);
+        params.add(identity);
+        if (password != null && !password.trim().isEmpty()) {
+            sql.append(", password=?");
+            params.add(password);
+        }
+        if ("examiner".equals(type)) {
+            // 编辑考官时未传分数则保留现有分数；历史账号为空时补足 10 分。
+            if (examinerScore != null) {
+                sql.append(", examiner_score=?");
+                params.add(Math.max(0, Math.min(10, examinerScore)));
+            } else {
+                sql.append(", examiner_score=coalesce(examiner_score,10)");
+            }
+        } else {
+            sql.append(", examiner_score=null");
+        }
+        sql.append(" where id=?");
+        params.add(id);
+        return jdbcTemplate.update(sql.toString(), params.toArray());
+    }
+
+    /** 管理员扣减考官分数，最低为 0，返回受影响行数。 */
+    public int deductExaminerScore(Integer id, Integer deductScore) {
+        return jdbcTemplate.update(
+                "update exam_user set examiner_score=greatest(coalesce(examiner_score,10)-?,0) " +
+                        "where id=? and type='examiner'",
+                deductScore, id);
+    }
+
+    public int updateExaminerScore(Integer id, Integer score) {
+        return jdbcTemplate.update(
+                "update exam_user set examiner_score=? where id=? and type='examiner'",
+                Math.max(0, Math.min(10, score)), id);
+    }
+
+    public ExamUser getUserById(Integer id) {
+        List<ExamUser> list = jdbcTemplate.query(
+                "select * from exam_user where id=?",
+                new Object[]{id}, (rs, rowNum) -> {
+                    ExamUser u = new ExamUser();
+                    u.setId(rs.getInt("id"));
+                    u.setName(rs.getString("name"));
+                    u.setCode(rs.getString("code"));
+                    u.setType(rs.getString("type"));
+                    u.setIdentity(rs.getString("identity"));
+                    u.setExaminerScore((Integer) rs.getObject("examiner_score"));
+                    u.setCreateTime(rs.getString("create_time"));
+                    return u;
+                });
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public int deleteAccount(Integer id) {
+        return jdbcTemplate.update("delete from exam_user where id=?", id);
+    }
+
+    // ==================== 证书编码库 ====================
+
+    public ExamCertificate getCertByUserPaper(Integer userId, String userName, Integer paperId) {
+        String sql = "select * from exam_certificate where paper_id=? and " +
+                (userId != null ? "user_id=?" : "user_name=?") +
+                " order by id desc limit 1";
+        List<Object> params = new ArrayList<>();
+        params.add(paperId);
+        if (userId != null) params.add(userId);
+        else params.add(userName);
+        List<ExamCertificate> list = jdbcTemplate.query(sql, params.toArray(), (rs, rowNum) -> mapCert(rs));
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public ExamCertificate getCertByCode(String certCode) {
+        List<ExamCertificate> list = jdbcTemplate.query("select * from exam_certificate where cert_code=?",
+                new Object[]{certCode}, (rs, rowNum) -> mapCert(rs));
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    public ExamCertificate getCertById(Integer id) {
+        if (id == null) return null;
+        List<ExamCertificate> list = jdbcTemplate.query("select * from exam_certificate where id=?",
+                new Object[]{id}, (rs, rowNum) -> mapCert(rs));
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    /** 按考生姓名查询可用证书，供考官手机端选择要扣分的证书。 */
+    public List<ExamCertificate> listCertsByUserName(String userName) {
+        return jdbcTemplate.query(
+                "select * from exam_certificate where user_name=? and status<>0 order by id desc",
+                new Object[]{userName}, (rs, rowNum) -> mapCert(rs));
+    }
+
+    private ExamCertificate mapCert(java.sql.ResultSet rs) throws java.sql.SQLException {
+        ExamCertificate c = new ExamCertificate();
+        c.setId(rs.getInt("id"));
+        c.setCertCode(rs.getString("cert_code"));
+        c.setUserId((Integer) rs.getObject("user_id"));
+        c.setUserName(rs.getString("user_name"));
+        c.setPaperId(rs.getInt("paper_id"));
+        c.setPaperTitle(rs.getString("paper_title"));
+        c.setStatus(rs.getInt("status"));
+        c.setCertificateScore((Integer) rs.getObject("certificate_score"));
+        c.setUsedToday(rs.getInt("used_today"));
+        c.setLastUsedTime(rs.getString("last_used_time"));
+        c.setCreateTime(rs.getString("create_time"));
+        return c;
+    }
+
+    public Integer addCertAndGetId(ExamCertificate c) {
+        String sql = "insert into exam_certificate (cert_code, user_id, user_name, paper_id, paper_title, status, certificate_score, used_today, create_time) " +
+                "values (?,?,?,?,?,1,?,0,?)";
+        String code = c.getCertCode();
+        Integer userId = c.getUserId();
+        String userName = c.getUserName();
+        Integer paperId = c.getPaperId();
+        String paperTitle = c.getPaperTitle();
+        String createTime = c.getCreateTime();
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            java.sql.PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, code);
+            ps.setObject(2, userId);
+            ps.setString(3, userName);
+            ps.setObject(4, paperId);
+            ps.setString(5, paperTitle);
+            ps.setInt(6, c.getCertificateScore() == null ? 10 : Math.max(0, Math.min(10, c.getCertificateScore())));
+            ps.setString(7, createTime);
+            return ps;
+        }, keyHolder);
+        return keyHolder.getKey() == null ? null : keyHolder.getKey().intValue();
+    }
+
+    public List<ExamCertificate> listCerts(String keyword, Integer status, Integer usedToday, Integer pageNum, Integer pageSize) {
+        StringBuilder sql = new StringBuilder("select * from exam_certificate where status != 0");
+        List<Object> params = new ArrayList<>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" and (cert_code like concat('%',?,'%') or user_name like concat('%',?,'%') or paper_title like concat('%',?,'%'))");
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+        }
+        if (status != null) {
+            sql.append(" and status=?");
+            params.add(status);
+        }
+        if (usedToday != null) {
+            sql.append(" and used_today=?");
+            params.add(usedToday);
+        }
+        sql.append(" order by id desc limit ?,?");
+        params.add((pageNum - 1) * pageSize);
+        params.add(pageSize);
+        return jdbcTemplate.query(sql.toString(), params.toArray(), (rs, rowNum) -> mapCert(rs));
+    }
+
+    public int countCerts(String keyword, Integer status, Integer usedToday) {
+        StringBuilder sql = new StringBuilder("select count(*) from exam_certificate where status != 0");
+        List<Object> params = new ArrayList<>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            sql.append(" and (cert_code like concat('%',?,'%') or user_name like concat('%',?,'%') or paper_title like concat('%',?,'%'))");
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+            params.add(keyword.trim());
+        }
+        if (status != null) {
+            sql.append(" and status=?");
+            params.add(status);
+        }
+        if (usedToday != null) {
+            sql.append(" and used_today=?");
+            params.add(usedToday);
+        }
+        return jdbcTemplate.queryForObject(sql.toString(), params.toArray(), Integer.class);
+    }
+
+    public int countCertsUsedToday() {
+        Integer n = jdbcTemplate.queryForObject("select count(*) from exam_certificate where status in (1,2) and used_today=1", Integer.class);
+        return n == null ? 0 : n;
+    }
+
+    public int countCertsTotal() {
+        Integer n = jdbcTemplate.queryForObject("select count(*) from exam_certificate where status in (1,2)", Integer.class);
+        return n == null ? 0 : n;
+    }
+
+    /** 原子扣减证书分数，最低为 0。 */
+    public int deductCertificateScore(Integer id, Integer deductScore) {
+        return jdbcTemplate.update(
+                "update exam_certificate set certificate_score=greatest(coalesce(certificate_score,10)-?,0) where id=?",
+                deductScore, id);
+    }
+
+    public int updateCertificateScore(Integer id, Integer score) {
+        return jdbcTemplate.update(
+                "update exam_certificate set certificate_score=? where id=?",
+                Math.max(0, Math.min(10, score)), id);
+    }
+
+    // ==================== 证书过期 & 刷新 ====================
+
+    /** 超过3天未使用 → 停用(status=2)；超过7天未使用 → 注销(status=0) */
+    public int expireCerts() {
+        jdbcTemplate.update(
+            "update exam_certificate set status=2 where status=1 and last_used_time <> '' " +
+            "and STR_TO_DATE(last_used_time, '%Y-%m-%d %H:%i:%s') < DATE_SUB(NOW(), INTERVAL 3 DAY)");
+        return jdbcTemplate.update(
+            "update exam_certificate set status=0 where status in (1,2) and last_used_time <> '' " +
+            "and STR_TO_DATE(last_used_time, '%Y-%m-%d %H:%i:%s') < DATE_SUB(NOW(), INTERVAL 7 DAY)");
+    }
+
+    public List<ExamCertificate> listActiveCerts() {
+        return jdbcTemplate.query("select * from exam_certificate where status=1 and coalesce(certificate_score,10)>0",
+            (rs, rowNum) -> mapCert(rs));
+    }
+
+    public int refreshCertCode(Integer id, String newCode) {
+        return jdbcTemplate.update("update exam_certificate set cert_code=? where id=?", newCode, id);
+    }
+
+    public int updateCertStatus(Integer id, Integer status) {
+        return jdbcTemplate.update("update exam_certificate set status=? where id=?", status, id);
+    }
+
+    public int markCertUsed(Integer id) {
+        String now = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        return jdbcTemplate.update("update exam_certificate set used_today=1, last_used_time=? "
+                + "where id=? and coalesce(certificate_score,10)>0", now, id);
+    }
+
+    public int resetCertUsedToday() {
+        return jdbcTemplate.update("update exam_certificate set used_today=0");
     }
 }

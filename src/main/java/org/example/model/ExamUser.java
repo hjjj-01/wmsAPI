@@ -6,6 +6,9 @@ public class ExamUser {
     private String code;
     private String type;
     private String password;
+    private String identity;
+    /** 考官剩余分数（10 分制；考生和管理员为 null） */
+    private Integer examinerScore;
     private String createTime;
 
     public Integer getId() { return id; }
@@ -22,6 +25,12 @@ public class ExamUser {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getIdentity() { return identity; }
+    public void setIdentity(String identity) { this.identity = identity; }
+
+    public Integer getExaminerScore() { return examinerScore; }
+    public void setExaminerScore(Integer examinerScore) { this.examinerScore = examinerScore; }
 
     public String getCreateTime() { return createTime; }
     public void setCreateTime(String createTime) { this.createTime = createTime; }

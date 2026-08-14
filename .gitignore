@@ -29,6 +29,10 @@ target/
 /.nb-gradle/
 build/
 !**/src/main/**/build/
+
+### Local runtime configuration and secrets ###
+src/main/resources/application.properties
+!src/main/resources/application-example.properties
 !**/src/test/**/build/
 
 ### VS Code ###

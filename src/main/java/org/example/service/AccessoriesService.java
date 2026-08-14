@@ -94,7 +94,8 @@ public class AccessoriesService {
             if(encoder.matches(userPwd,user.get(0).getUserPwd())){
                 response.put("nickName",user.get(0).getNickName());
                 response.put("userId",user.get(0).getId());
-                response.put("token", JwtTool.generateToken(userName));
+                // 权限控制：Token 绑定用户身份，权限由 JwtFilter 实时加载。
+                response.put("token", JwtTool.generateToken(userName, user.get(0).getId()));
                 return response;
             }else{
                 throw new RuntimeException("密码错误");
@@ -148,6 +149,16 @@ public class AccessoriesService {
             //判断库存表是否存在对应记录，存在更新，不存在新增
             int accessoriesList = accessoriesRepository.selectAccessoriesStorageData(accessories);
             int storage_id = storageList.get(0).getId();
+            List<Accessories> accessories1 = accessoriesRepository.selectAwaitCode(accessories);
+            if(accessories1.isEmpty()){
+                System.out.println("这款辅料没有等料的");
+            }else {
+                String flName = accessories1.get(0).getFlName();
+                String flColor = accessories1.get(0).getFlColor();
+                String flType = accessories1.get(0).getFlType();
+                BigDecimal storageNumber = accessories.getStorageNumber();
+                feiShuPushService.sendAccessoriesAwaitCode(flName,flColor,flType,accessories1,storageNumber);
+            }
             if(accessoriesList > 0){
                 accessoriesRepository.updateAccessoriesStorage(accessories);
                 return accessoriesRepository.insertAccessoriesFlow(accessories,storage_id) > 0;
@@ -922,6 +933,10 @@ public class AccessoriesService {
     public boolean completeCheckTask(Accessories accessories){
         feiShuPushService.sendToBitable(accessories.getFlAllName(),accessories.getRealNumber(),accessories.getRemark());
         return accessoriesRepository.completeCheckTask(accessories) > 0;
+    }
+
+    public boolean updateUserStatus(Accessories accessorise){
+        return accessoriesRepository.updateUserStatus(accessorise) > 0;
     }
 
 

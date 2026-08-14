@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -253,6 +254,8 @@ public class AccessoriesController {
     }
 
     @PostMapping("/Register")
+    // 权限控制：用户管理新增用户需要 system/fl 用户管理权限之一。
+    @PreAuthorize("hasAnyAuthority('fl:user:create','system:user:create')")
     public ResponseEntity<?> Register(@RequestBody User user){
         Map<String,Object> response = new HashMap<>();
         try{
@@ -302,6 +305,8 @@ public class AccessoriesController {
 
     }
     @PostMapping("/selectUserlList")
+    // 权限控制：用户列表查询需要 system/fl 用户管理权限之一。
+    @PreAuthorize("hasAnyAuthority('fl:user:list','system:user:list')")
     public ResponseEntity<?> selectUserList(@RequestBody User user){
         Map<String,Object> response = new HashMap<>();
         try{
@@ -2005,6 +2010,33 @@ public class AccessoriesController {
         }catch (Exception e){
             System.out.println(e.getMessage());
             logger.error("[/completeCheckTask] 执行异常: {}", e);
+            response.put("code",400);
+            response.put("message",e.getMessage());
+            return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PostMapping("/updateUserStatus")
+    // 权限控制：用户禁用需要 system/fl 用户管理权限之一。
+    @PreAuthorize("hasAnyAuthority('fl:user:disable','system:user:disable')")
+    public ResponseEntity<?> updateUserStatus(@RequestBody Accessories accessories){
+        Map<String,Object> response = new HashMap<>();
+        try {
+            logger.info("[/updateUserStatus] 请求参数: {}", accessories);
+            boolean result = accessoriesService.updateUserStatus(accessories);
+            if(result){
+                response.put("code", 200);
+                response.put("data", result);
+                logger.info("[/updateUserStatus] 执行成功");
+                return new ResponseEntity<>(response, HttpStatus.OK);
+            }else{
+                response.put("code", 400);
+                response.put("message", "操作失败");
+                return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+            }
+        }catch (Exception e){
+            System.out.println(e.getMessage());
+            logger.error("[/updateUserStatus] 执行异常: {}", e);
             response.put("code",400);
             response.put("message",e.getMessage());
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
