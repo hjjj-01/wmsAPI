@@ -18,7 +18,7 @@ public class AccessoryNameChangeRepository {
 
     public Map<String, Object> activeMaterial(String code, boolean lock) {
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT fl_id, fl_code, fl_name, fl_color, fl_type, fl_all_name " +
+                "SELECT fl_id, fl_code, fl_name, fl_color, fl_type, fl_all_name, supplier " +
                 "FROM fl_detail_table WHERE fl_code=? AND complete=1" + (lock ? " FOR UPDATE" : ""), code);
         if (rows.size() != 1) throw new IllegalArgumentException("辅料档案不存在或已停用");
         return rows.get(0);
@@ -52,6 +52,16 @@ public class AccessoryNameChangeRepository {
                 change.get("new_name"), change.get("new_color"), change.get("new_spec"),
                 change.get("new_full_name"), change.get("fl_id"), change.get("fl_code"));
         if (updated != 1) throw new IllegalStateException("辅料档案更新失败");
+    }
+
+    /** 审批通过前检查同供应商是否已有同名/同颜色/同规格启用档案。 */
+    public List<Map<String, Object>> conflictingActiveMaterials(
+            String flName, String flColor, String flType, String supplier, String excludeCode) {
+        return jdbc.queryForList(
+                "SELECT fl_code, fl_all_name FROM fl_detail_table " +
+                "WHERE fl_name=? AND fl_color=? AND fl_type=? AND complete=1 " +
+                "AND TRIM(COALESCE(supplier,''))=? AND fl_code<>? LIMIT 2",
+                flName, flColor, flType, supplier, excludeCode);
     }
 
     public void review(long id, String status, String account, String reviewer) {

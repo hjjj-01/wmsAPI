@@ -1,6 +1,7 @@
 package org.example.repository;
 
 import com.sun.org.apache.regexp.internal.RE;
+import org.example.DTO.AccessorySupplierCandidate;
 import org.example.DTO.PickingListDTO;
 import org.example.model.*;
 import org.example.service.BatchNoService;
@@ -55,6 +56,7 @@ public class AccessoriesRepository {
             accessories.setFlName(rs.getString("fl_name"));
             accessories.setFlType(rs.getString("fl_type"));
             accessories.setFlColor(rs.getString("fl_color"));
+            accessories.setSupplier(rs.getString("supplier"));
             return accessories;
         }));
 
@@ -114,6 +116,20 @@ public class AccessoriesRepository {
         if (!missing.isEmpty()) {
             throw new IllegalArgumentException("辅料编码不存在或已停用：" + missing.iterator().next() + "，请刷新清单");
         }
+    }
+
+    /** 按 名称+颜色+规格 查询启用档案；来源单匹配时使用 FOR UPDATE 固定候选。 */
+    public List<AccessorySupplierCandidate> findActiveAccessorySupplierCandidates(
+            String flName, String flColor, String flType, boolean lockForUpdate) {
+        String sql = "SELECT fl_code, fl_all_name, fl_name, fl_color, fl_type, supplier " +
+                "FROM fl_detail_table " +
+                "WHERE fl_name = ? AND fl_color = ? AND fl_type = ? AND complete = 1 " +
+                "ORDER BY fl_code" + (lockForUpdate ? " FOR UPDATE" : "");
+        return jdbcTemplate.query(sql, new Object[]{flName, flColor, flType}, (rs, rowNum) ->
+                new AccessorySupplierCandidate(
+                        rs.getString("fl_code"),
+                        rs.getString("fl_all_name"),
+                        rs.getString("supplier")));
     }
 
     /** PDA 标准重量维护：只查询启用中的辅料编码。 */
@@ -572,6 +588,7 @@ public class AccessoriesRepository {
             accessory.setFlName(rs.getString("fl_name"));
             accessory.setFlType(rs.getString("fl_type"));
             accessory.setFlColor(rs.getString("fl_color"));
+            accessory.setSupplier(rs.getString("supplier"));
             accessory.setFlUnit(rs.getString("fl_unit"));
             accessory.setStandardWeight(rs.getBigDecimal("standard_weight"));
             accessory.setStandardUser(rs.getString("standard_user"));
@@ -608,6 +625,7 @@ public class AccessoriesRepository {
                     accessory.setFlName(rs.getString("fl_name"));
                     accessory.setFlType(rs.getString("fl_type"));
                     accessory.setFlColor(rs.getString("fl_color"));
+                    accessory.setSupplier(rs.getString("supplier"));
                     accessory.setFlUnit(rs.getString("fl_unit"));
                     return accessory;
                 })
@@ -692,11 +710,15 @@ public class AccessoriesRepository {
 
     public int addFlDetail(Accessories accessories){
 
-        String sql = "INSERT INTO fl_detail_table (fl_code, fl_all_name, fl_name, fl_type, fl_color, fl_unit,complete) VALUES (?, ?, ?, ?, ?, ?,?)";
+        String sql = "INSERT INTO fl_detail_table " +
+                "(fl_code, fl_all_name, fl_name, fl_type, fl_color, supplier, fl_unit,complete) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?,?)";
 
         String fl_all_name = accessories.getFlName() + accessories.getFlColor() + accessories.getFlType()  ;
 
-        return jdbcTemplate.update(sql, accessories.getFlCode(), fl_all_name, accessories.getFlName(), accessories.getFlType(), accessories.getFlColor(), accessories.getFlUnit(),1);
+        return jdbcTemplate.update(sql, accessories.getFlCode(), fl_all_name, accessories.getFlName(),
+                accessories.getFlType(), accessories.getFlColor(), accessories.getSupplier(),
+                accessories.getFlUnit(),1);
 
     }
 
@@ -1107,9 +1129,11 @@ public class AccessoriesRepository {
 
     public int insertInStorageCode(Accessories accessories){
 
-        String sql = "insert into fl_in_storage_table (in_storage_code,create_operator,create_time,complete) values (?,?,?,?)";
+        String sql = "insert into fl_in_storage_table " +
+                "(in_storage_code,batch,create_operator,create_time,complete) values (?,?,?,?,?)";
 
-        return jdbcTemplate.update(sql, accessories.getInStorageCode(), accessories.getCreateOperator(), accessories.getCreateTime(),1);
+        return jdbcTemplate.update(sql, accessories.getInStorageCode(), accessories.getBatch(),
+                accessories.getCreateOperator(), accessories.getCreateTime(),1);
 
     }
 
@@ -2057,10 +2081,11 @@ public class AccessoriesRepository {
     }
 
     public int updateFlBase(Accessories accessories){
-        String sql = "update fl_detail_table set fl_name = ?,fl_color = ?,fl_type = ?,fl_all_name = ?,fl_unit = ?";
+        String sql = "update fl_detail_table set fl_name = ?,fl_color = ?,fl_type = ?,fl_all_name = ?," +
+                "supplier = ?,fl_unit = ?";
         List<Object> params = new ArrayList<>(Arrays.asList(accessories.getFlName(), accessories.getFlColor(),
                 accessories.getFlType(), accessories.getFlName()+accessories.getFlColor()+accessories.getFlType(),
-                accessories.getFlUnit()));
+                accessories.getSupplier(), accessories.getFlUnit()));
         // PC 直接维护单件克重时，旧清点件数不再适用，清空为 NULL。
         if (accessories.getStandardWeight() != null) {
             sql += ",standard_weight = ?,standard_user = ?,standard_number = NULL";
@@ -2119,6 +2144,7 @@ public class AccessoriesRepository {
             Accessories accessories1 = new Accessories();
             accessories1.setId(rs.getInt("fl_in_storage_id"));
             accessories1.setInStorageCode(rs.getString("in_storage_code"));
+            accessories1.setBatch(rs.getString("batch"));
             accessories1.setCreateOperator(rs.getString("create_operator"));
             accessories1.setCreateTime(rs.getString("create_time"));
             accessories1.setRemark(rs.getString("remark"));
@@ -2149,9 +2175,11 @@ public class AccessoriesRepository {
                 "    a.fl_all_name, \n" +
                 "    b.storage_number, \n" +
                 "    b.storage_code, \n" +
-                "    b.create_time\n" +
+                "    b.create_time, \n" +
+                "    h.batch\n" +
                 "from fl_inventory_flow_table b\n" +
                 "join fl_detail_table a on b.fl_code = a.fl_code\n" +
+                "left join fl_in_storage_table h on h.fl_in_storage_id = b.fl_in_storage_id\n" +
                 "where b.fl_in_storage_id = ? and b.complete > 0";
 
         return jdbcTemplate.query(sql, new Object[]{accessories.getId()}, (rs, rowNum) -> {
@@ -2162,6 +2190,7 @@ public class AccessoriesRepository {
             accessories1.setStorageNumber(rs.getBigDecimal("storage_number"));
             accessories1.setStorageCode(rs.getString("storage_code"));
             accessories1.setCreateTime(rs.getString("create_time"));
+            accessories1.setBatch(rs.getString("batch"));
             accessories1.setComplete(rs.getInt("is_in_lasenyun"));
             return accessories1;
         });
@@ -2182,13 +2211,14 @@ public class AccessoriesRepository {
 
     public List<Accessories> getNoToZT(){
 
-        String sql = "select in_storage_code from fl_in_storage_table where complete = 2";
+        String sql = "select in_storage_code,batch from fl_in_storage_table where complete = 2";
 
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
 
             Accessories accessories1 = new Accessories();
 
             accessories1.setInStorageCode(rs.getString("in_storage_code"));
+            accessories1.setBatch(rs.getString("batch"));
 
             return accessories1;
 
@@ -2334,20 +2364,12 @@ public class AccessoriesRepository {
 
     public int insertSourceOrderDetail(OriginOrder originOrder,Integer id){
         String sql = "insert into fl_source_detail_table (fl_source_no_id,fl_code,fl_name,fl_color,fl_type,demand,stock_number,direct_number,mine_number,occupy_number) values (?,?,?,?,?,?,?,?,?,?)";
-        String selectCodeSql = "select fl_code from fl_detail_table where fl_name = ? and fl_color = ? and fl_type = ? and complete = 1";
         List<Accessories> list = originOrder.getAccessoriesList();
         for(Accessories accessories : list){
-            List<Accessories> accessoriesList = jdbcTemplate.query(selectCodeSql, new Object[]{accessories.getFlName(),accessories.getFlColor(),accessories.getFlType()},((rs, rowNum) -> {
-                accessories.setFlCode(rs.getString("fl_code"));
-                return accessories;
-            }));
-            String fl_code = "";
-            if(!accessoriesList.isEmpty()){
-                fl_code = accessoriesList.get(0).getFlCode();  // 查到了使用查询结果
-            }else{
-                fl_code = "";  // 没查到设为空字符串
-            }
-            jdbcTemplate.update(sql,id,fl_code,accessories.getFlName(),accessories.getFlColor(),accessories.getFlType(),accessories.getDemand(),accessories.getStockNumber(),accessories.getDirectNumber(),accessories.getMineNumber(),accessories.getOccupyNumber());
+            // 服务层已经按供应商候选或显式编码解析；仓储层不再任意取第一条。
+            jdbcTemplate.update(sql,id,accessories.getFlCode(),accessories.getFlName(),accessories.getFlColor(),
+                    accessories.getFlType(),accessories.getDemand(),accessories.getStockNumber(),
+                    accessories.getDirectNumber(),accessories.getMineNumber(),accessories.getOccupyNumber());
         }
         return 1;
     }
@@ -4423,13 +4445,22 @@ public class AccessoriesRepository {
     }
 
     public String getFlCode(Accessories accessories) {
-        String sql = "SELECT fl_code FROM fl_detail_table WHERE fl_name = ? AND fl_type = ? AND fl_color = ? and complete = 1";
-        List<String> resultList = jdbcTemplate.query(
-                sql,
-                new Object[]{accessories.getFlName(), accessories.getFlType(), accessories.getFlColor()},
-                (rs, rowNum) -> rs.getString("fl_code")
-        );
-        return resultList.isEmpty() ? null : resultList.get(0);
+        String explicitCode = accessories.getFlCode() == null ? "" : accessories.getFlCode().trim();
+        if(!explicitCode.isEmpty()){
+            String sql = "SELECT fl_code FROM fl_detail_table " +
+                    "WHERE fl_code = ? AND fl_name = ? AND fl_type = ? AND fl_color = ? AND complete = 1";
+            List<String> resultList = jdbcTemplate.query(
+                    sql,
+                    new Object[]{explicitCode, accessories.getFlName(), accessories.getFlType(), accessories.getFlColor()},
+                    (rs, rowNum) -> rs.getString("fl_code")
+            );
+            return resultList.isEmpty() ? null : resultList.get(0);
+        }
+
+        // 旧调用没有显式编码时：唯一候选才解析；多供应商编码返回 null，由调用方提示而不是随机取第一条。
+        List<AccessorySupplierCandidate> candidates = findActiveAccessorySupplierCandidates(
+                accessories.getFlName(), accessories.getFlColor(), accessories.getFlType(), false);
+        return candidates.size() == 1 ? candidates.get(0).getFlCode() : null;
     }
 
     public int updateOriginDetail(Accessories accessories,String flCode){

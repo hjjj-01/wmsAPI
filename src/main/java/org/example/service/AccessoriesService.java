@@ -1,9 +1,14 @@
 package org.example.service;
 
 import com.sun.org.apache.xpath.internal.operations.Or;
+import org.example.DTO.AccessorySupplierCandidate;
 import org.example.DTO.AccessoryBatchStandardWeightRequest;
 import org.example.DTO.AccessoryBatchTransferRequest;
+import org.example.DTO.AccessorySupplierMatchItem;
 import org.example.DTO.PickingListDTO;
+import org.example.DTO.AccessorySupplierMatchRequest;
+import org.example.DTO.AccessorySupplierMatchResult;
+import org.springframework.dao.DuplicateKeyException;
 import org.example.model.*;
 import org.example.repository.AccessoriesRepository;
 import org.example.repository.SnapFastenerPickingRepository;
@@ -201,9 +206,24 @@ public class AccessoriesService {
         }
         return accessoriesRepository.selectFabricBaseList((pageNum - 1) * pageSize, fabric);
     }
+    @Transactional
     public boolean addFlDetail(Accessories accessories){
+        String supplier = requireAccessorySupplier(accessories);
+        requireAccessoryComponents(accessories, "新增辅料");
+        normalizeAccessoryComponents(accessories);
+        String fullName = accessories.getFlName() + accessories.getFlColor() + accessories.getFlType();
+        List<AccessorySupplierCandidate> conflicts = accessoriesRepository.findActiveAccessorySupplierCandidates(
+                accessories.getFlName(), accessories.getFlColor(), accessories.getFlType(), true);
+        if(hasSameSupplier(conflicts, supplier)){
+            throw new IllegalArgumentException("辅料[" + fullName + "]已存在相同供应商档案，请勿重复新增");
+        }
         accessories.setFlCode("FL"+batchNoService.flBatchNo());
-        return accessoriesRepository.addFlDetail(accessories) > 0;
+        accessories.setSupplier(supplier);
+        try {
+            return accessoriesRepository.addFlDetail(accessories) > 0;
+        } catch (DuplicateKeyException e) {
+            throw new IllegalArgumentException("辅料[" + fullName + "]已存在相同供应商档案，请勿重复新增");
+        }
     }
     public boolean Register(String userName,String userPwd,String nickName,String createTime){
         int count = accessoriesRepository.selectUser(userName);
@@ -886,7 +906,18 @@ public class AccessoriesService {
     public boolean deleteFlBase(Accessories accessories){
         return accessoriesRepository.deleteFlBase(accessories) > 0;
     }
+    @Transactional
     public boolean updateFlBase(Accessories accessories){
+        if (accessories == null || isBlank(accessories.getFlCode())) {
+            throw new IllegalArgumentException("辅料编码不能为空");
+        }
+        String flCode = accessories.getFlCode().trim();
+        String supplier = requireAccessorySupplier(accessories);
+        requireAccessoryComponents(accessories, "修改辅料");
+        normalizeAccessoryComponents(accessories);
+        accessoriesRepository.requireActiveAccessories(Collections.singletonList(flCode));
+        accessories.setFlCode(flCode);
+        accessories.setSupplier(supplier);
         if (accessories.getStandardWeight() != null) {
             BigDecimal weight = accessories.getStandardWeight().setScale(4, RoundingMode.HALF_UP);
             if (weight.signum() <= 0) {
@@ -898,7 +929,21 @@ public class AccessoriesService {
             accessories.setStandardWeight(weight);
             accessories.setStandardUser(accessories.getStandardUser().trim());
         }
-        return accessoriesRepository.updateFlBase(accessories) > 0;
+        String fullName = accessories.getFlName() + accessories.getFlColor() + accessories.getFlType();
+        List<AccessorySupplierCandidate> candidates = accessoriesRepository.findActiveAccessorySupplierCandidates(
+                accessories.getFlName(), accessories.getFlColor(), accessories.getFlType(), true);
+        boolean otherExists = candidates.stream()
+                .anyMatch(row -> !flCode.equals(row.getFlCode()) && sameSupplier(row.getSupplier(), supplier));
+        if(otherExists){
+            String conflict = candidates.stream().filter(row -> !flCode.equals(row.getFlCode()))
+                    .map(AccessorySupplierCandidate::getFlCode).findFirst().orElse("");
+            throw new IllegalArgumentException("辅料[" + fullName + "]的供应商已被编码[" + conflict + "]使用，请更换供应商");
+        }
+        try {
+            return accessoriesRepository.updateFlBase(accessories) > 0;
+        } catch (DuplicateKeyException e) {
+            throw new IllegalArgumentException("辅料[" + fullName + "]已存在相同供应商档案，请勿重复修改");
+        }
     }
     /** 整批事务：失效选择先拒绝，只有全部有效时才更新。 */
     @Transactional
@@ -950,7 +995,12 @@ public class AccessoriesService {
     public List<Accessories> getNoToZT(){
         return accessoriesRepository.getNoToZT();
     }
+    @Transactional
     public boolean addInStorageCode(Accessories accessories){
+        if (accessories == null || isBlank(accessories.getBatch())) {
+            throw new IllegalArgumentException("入库批次不能为空");
+        }
+        accessories.setBatch(accessories.getBatch().trim());
         return accessoriesRepository.insertInStorageCode(accessories) > 0;
     }
     public boolean reportException(Accessories accessories){
@@ -975,6 +1025,13 @@ public class AccessoriesService {
         }
         // 模版导入（非 OMS 来源）：标记为手工建单，且时效开始时间取导入时间 create_time。
         applyManualSourceDefaults(originOrder);
+        List<Accessories> details = originOrder.getAccessoriesList();
+        if(details == null || details.isEmpty()){
+            throw new IllegalArgumentException("来源单明细不能为空");
+        }
+        for (Accessories detail : details) {
+            detail.setFlCode(resolveSourceAccessoryCode(detail));
+        }
         int result = accessoriesRepository.selectSourceOrder(originOrder);
         if(result > 0){
             throw new RuntimeException("该订单已存在！");
@@ -2152,12 +2209,121 @@ public class AccessoriesService {
     }
 
     public boolean validateSourceOrder(Accessories accessories){
-        String flCode = accessoriesRepository.getFlCode(accessories);
-        if(flCode == null){
-            throw new RuntimeException("未匹配到辅料编码");
-        }else{
-            return accessoriesRepository.updateOriginDetail(accessories,flCode) > 0;
+        if (accessories == null || accessories.getId() == null || accessories.getId() <= 0) {
+            throw new IllegalArgumentException("来源单明细id不能为空");
         }
+        String flCode = resolveSourceAccessoryCode(accessories);
+        accessories.setFlCode(flCode);
+        return accessoriesRepository.updateOriginDetail(accessories, flCode) > 0;
+    }
+
+    /** 候选接口：先让前端判断唯一/多供应商，再选择显式编码提交。 */
+    public AccessorySupplierMatchResult getSourceOrderMatchCandidates(AccessorySupplierMatchRequest request){
+        requireSupplierMatchRequest(request);
+        List<AccessorySupplierCandidate> candidates = accessoriesRepository.findActiveAccessorySupplierCandidates(
+                request.getFlName().trim(), request.getFlColor().trim(), request.getFlType().trim(), false);
+        if(candidates.isEmpty()){
+            return AccessorySupplierMatchResult.of(AccessorySupplierMatchResult.NONE, candidates, "未找到启用中的匹配辅料");
+        }
+        if(candidates.size() == 1){
+            return AccessorySupplierMatchResult.of(AccessorySupplierMatchResult.UNIQUE, candidates, "匹配到唯一辅料档案");
+        }
+        return AccessorySupplierMatchResult.of(AccessorySupplierMatchResult.MULTIPLE, candidates,
+                "匹配到多个供应商档案，请指定辅料编码");
+    }
+
+    /** 批量候选匹配：逐行返回 NONE/UNIQUE/MULTIPLE；资料不完整的行返回未匹配，不阻断整批预览。 */
+    public List<AccessorySupplierMatchResult> getSourceOrderMatchCandidates(
+            List<AccessorySupplierMatchItem> items) {
+        if(items == null || items.isEmpty()){
+            throw new IllegalArgumentException("请提供需要匹配的辅料清单");
+        }
+        return items.stream().map(item -> {
+            try {
+                requireComponent(item == null ? null : item.getFlName(), "辅料名称");
+                requireComponent(item == null ? null : item.getFlColor(), "辅料颜色");
+                requireComponent(item == null ? null : item.getFlType(), "辅料规格");
+                List<AccessorySupplierCandidate> candidates = accessoriesRepository
+                        .findActiveAccessorySupplierCandidates(
+                                item.getFlName().trim(), item.getFlColor().trim(), item.getFlType().trim(), false);
+                if(candidates.isEmpty()){
+                    return AccessorySupplierMatchResult.of(AccessorySupplierMatchResult.NONE, candidates,
+                            "未找到启用中的匹配辅料");
+                }
+                if(candidates.size() == 1){
+                    return AccessorySupplierMatchResult.of(AccessorySupplierMatchResult.UNIQUE, candidates,
+                            "匹配到唯一辅料档案");
+                }
+                return AccessorySupplierMatchResult.of(AccessorySupplierMatchResult.MULTIPLE, candidates,
+                        "匹配到多个供应商档案，请指定辅料编码");
+            } catch (IllegalArgumentException e) {
+                return AccessorySupplierMatchResult.of(AccessorySupplierMatchResult.NONE,
+                        Collections.emptyList(), e.getMessage());
+            }
+        }).collect(Collectors.toList());
+    }
+
+    /** 来源单匹配：显式编码必须完全匹配；无编码时只允许唯一候选，绝不取第一条。 */
+    private String resolveSourceAccessoryCode(Accessories accessories){
+        requireAccessoryComponents(accessories, "来源单辅料");
+        normalizeAccessoryComponents(accessories);
+        String name = accessories.getFlName().trim();
+        String color = accessories.getFlColor().trim();
+        String type = accessories.getFlType().trim();
+        List<AccessorySupplierCandidate> candidates = accessoriesRepository.findActiveAccessorySupplierCandidates(
+                name, color, type, true);
+        String explicitCode = isBlank(accessories.getFlCode()) ? null : accessories.getFlCode().trim();
+        if(explicitCode != null){
+            boolean exists = candidates.stream().anyMatch(row -> explicitCode.equals(row.getFlCode()));
+            if(!exists){
+                throw new IllegalArgumentException("辅料编码[" + explicitCode + "]不存在、已停用或与名称/颜色/规格不匹配");
+            }
+            return explicitCode;
+        }
+        if(candidates.isEmpty()){
+            throw new IllegalArgumentException("辅料[" + name + color + type + "]未匹配到启用档案");
+        }
+        if(candidates.size() > 1){
+            throw new IllegalArgumentException("辅料[" + name + color + type + "]匹配到多个供应商档案，请指定辅料编码");
+        }
+        return candidates.get(0).getFlCode();
+    }
+
+    private void requireSupplierMatchRequest(AccessorySupplierMatchRequest request){
+        if(request == null) throw new IllegalArgumentException("请输入辅料名称、颜色和规格");
+        requireComponent(request.getFlName(), "辅料名称");
+        requireComponent(request.getFlColor(), "辅料颜色");
+        requireComponent(request.getFlType(), "辅料规格");
+    }
+
+    private String requireAccessorySupplier(Accessories accessories){
+        if(accessories == null) throw new IllegalArgumentException("辅料资料不能为空");
+        return requireComponent(accessories.getSupplier(), "供应商");
+    }
+
+    private void requireAccessoryComponents(Accessories accessories, String action){
+        requireComponent(accessories.getFlName(), "辅料名称");
+        requireComponent(accessories.getFlColor(), "辅料颜色");
+        requireComponent(accessories.getFlType(), "辅料规格");
+    }
+
+    private String requireComponent(String value, String label){
+        if(isBlank(value)) throw new IllegalArgumentException(label + "不能为空");
+        return value.trim();
+    }
+
+    private void normalizeAccessoryComponents(Accessories accessories){
+        accessories.setFlName(accessories.getFlName().trim());
+        accessories.setFlColor(accessories.getFlColor().trim());
+        accessories.setFlType(accessories.getFlType().trim());
+    }
+
+    private boolean sameSupplier(String left, String right){
+        return Objects.equals(left == null ? null : left.trim(), right == null ? null : right.trim());
+    }
+
+    private boolean hasSameSupplier(List<AccessorySupplierCandidate> candidates, String supplier){
+        return candidates.stream().anyMatch(row -> sameSupplier(row.getSupplier(), supplier));
     }
 
     public boolean editSourceOrderDetail(Accessories accessories){

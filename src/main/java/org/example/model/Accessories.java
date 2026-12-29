@@ -12,6 +12,8 @@ public class Accessories {
     private String flName;
     private String flType;
     private String flColor;
+    /** 辅料供应商，对应 fl_detail_table.supplier。 */
+    private String supplier;
     private String flUnit;
     private String flStatus;
     private Integer flNumber;
@@ -77,6 +79,8 @@ public class Accessories {
     private String endTime;
     private String pickingOperator;
     private String inStorageCode;
+    /** 入库批次，对应 fl_in_storage_table.batch。 */
+    private String batch;
     private String imageUrl;
     private Integer id;
     private String reason;
@@ -401,6 +405,14 @@ public class Accessories {
         return inStorageCode;
     }
 
+    public String getBatch() {
+        return batch;
+    }
+
+    public void setBatch(String batch) {
+        this.batch = batch;
+    }
+
     public void setInStorageCode(String inStorageCode) {
         this.inStorageCode = inStorageCode;
     }
@@ -577,6 +589,14 @@ public class Accessories {
 
     public String getFlColor() {
         return flColor;
+    }
+
+    public String getSupplier() {
+        return supplier;
+    }
+
+    public void setSupplier(String supplier) {
+        this.supplier = supplier;
     }
 
     public void setFlColor(String flColor) {

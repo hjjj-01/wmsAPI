@@ -1,5 +1,7 @@
 package org.example.controller;
 
+import org.example.DTO.AccessorySupplierMatchRequest;
+import org.example.DTO.AccessorySupplierMatchResult;
 import org.example.DTO.OutboundAccessoryWebhookItem;
 import org.example.DTO.AccessoryBatchStandardWeightRequest;
 import org.example.DTO.AccessoryBatchTransferRequest;
@@ -2453,6 +2455,29 @@ public class AccessoriesController {
             response.put("code",400);
             response.put("message",e.getMessage());
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    /** 接口说明：查询来源单辅料供应商候选；HTTP：POST /api/fl/sourceOrderMatchCandidates。 */
+    @PostMapping("/sourceOrderMatchCandidates")
+    public ResponseEntity<?> sourceOrderMatchCandidates(@RequestBody AccessorySupplierMatchRequest request){
+        Map<String,Object> response = new HashMap<>();
+        try {
+            logger.info("[/sourceOrderMatchCandidates] 请求参数: {}", request);
+            AccessorySupplierMatchResult result = accessoriesService.getSourceOrderMatchCandidates(request);
+            response.put("code", 200);
+            if(request.getAccessoriesList() != null && !request.getAccessoriesList().isEmpty()){
+                response.put("data", accessoriesService.getSourceOrderMatchCandidates(request.getAccessoriesList()));
+            }else{
+                response.put("data", result);
+            }
+            logger.info("[/sourceOrderMatchCandidates] 执行成功");
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            logger.error("[/sourceOrderMatchCandidates] 执行异常: {}", e);
+            response.put("code", 400);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
         }
     }
     //编辑来源单详细

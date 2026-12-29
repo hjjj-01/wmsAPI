@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -87,7 +88,21 @@ public class AccessoryNameChangeService {
                     !Objects.equals(material.get("fl_all_name"), change.get("old_full_name"))) {
                 throw new IllegalArgumentException("辅料档案已变更，请驳回后重新提交申请");
             }
-            repository.updateMaterial(change);
+            List<Map<String, Object>> conflicts = repository.conflictingActiveMaterials(
+                    Objects.toString(change.get("new_name"), ""),
+                    Objects.toString(change.get("new_color"), ""),
+                    Objects.toString(change.get("new_spec"), ""),
+                    Objects.toString(material.get("supplier"), "").trim(),
+                    Objects.toString(change.get("fl_code"), ""));
+            if (!conflicts.isEmpty()) {
+                throw new IllegalArgumentException("辅料[" + change.get("new_full_name") + "]已被编码["
+                        + conflicts.get(0).get("fl_code") + "]的相同供应商使用");
+            }
+            try {
+                repository.updateMaterial(change);
+            } catch (DuplicateKeyException e) {
+                throw new IllegalArgumentException("该全称+供应商的辅料档案已存在");
+            }
         }
         repository.review(request.id, request.status, account, permissions.findDisplayNameByUsername(account));
     }
