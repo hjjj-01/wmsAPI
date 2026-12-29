@@ -1,5 +1,8 @@
 package org.example.model;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -12,6 +15,7 @@ public class Accessories {
     private String flUnit;
     private String flStatus;
     private Integer flNumber;
+    private BigDecimal flNumbers;
     private String createTime;
     private String createOperator;
     private String flBoxCode;
@@ -28,6 +32,48 @@ public class Accessories {
     private String productionNo;
     private String remark;
     private String startTime;
+    private String stocktakeStartDate;
+    private String stocktakeTime;
+    public String getStocktakeTime() { return stocktakeTime; }
+    public void setStocktakeTime(String value) { stocktakeTime = value; }
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private Boolean includeAccessoryStocktakeHistory;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String accessoryStocktakeStatus;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String lastAccessoryStocktakeDate;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private Boolean includeLocationStocktakeHistory;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean locationStocktaken;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String lastLocationStocktakeTime;
+
+    public Boolean getIncludeAccessoryStocktakeHistory() { return includeAccessoryStocktakeHistory; }
+    public void setIncludeAccessoryStocktakeHistory(Boolean value) { includeAccessoryStocktakeHistory = value; }
+    public String getAccessoryStocktakeStatus() { return accessoryStocktakeStatus; }
+    public void setAccessoryStocktakeStatus(String value) { accessoryStocktakeStatus = value; }
+    public String getLastAccessoryStocktakeDate() { return lastAccessoryStocktakeDate; }
+    public void setLastAccessoryStocktakeDate(String value) { lastAccessoryStocktakeDate = value; }
+    public Boolean getIncludeLocationStocktakeHistory() { return includeLocationStocktakeHistory; }
+    public void setIncludeLocationStocktakeHistory(Boolean value) { includeLocationStocktakeHistory = value; }
+    public Boolean getLocationStocktaken() { return locationStocktaken; }
+    public void setLocationStocktaken(Boolean value) { locationStocktaken = value; }
+    public String getLastLocationStocktakeTime() { return lastLocationStocktakeTime; }
+    public void setLastLocationStocktakeTime(String value) { lastLocationStocktakeTime = value; }
+
+    private String stocktakeEndDate;
+    private String productionStartDate;
+    private String productionEndDate;
+
+    public String getStocktakeStartDate() { return stocktakeStartDate; }
+    public void setStocktakeStartDate(String value) { stocktakeStartDate = value; }
+    public String getStocktakeEndDate() { return stocktakeEndDate; }
+    public void setStocktakeEndDate(String value) { stocktakeEndDate = value; }
+    public String getProductionStartDate() { return productionStartDate; }
+    public void setProductionStartDate(String value) { productionStartDate = value; }
+    public String getProductionEndDate() { return productionEndDate; }
+    public void setProductionEndDate(String value) { productionEndDate = value; }
     private String endTime;
     private String pickingOperator;
     private String inStorageCode;
@@ -53,6 +99,117 @@ public class Accessories {
     private String factory;
     private BigDecimal demandNumber;
     private Integer userId;
+    private BigDecimal totalDemandNumber;
+    private String transactionType;
+    /** 单个辅料的标准重量，单位：克。 */
+    private BigDecimal standardWeight;
+    /** 称重盘点参考数量，仅映射 virtual_number，不参与库存作业计算。 */
+    private BigDecimal virtualNumber;
+    /** 最近一次按重量盘点录入的总重量，单位：克，对应 fl_inventory_table.stocktake_weight。 */
+    private BigDecimal stocktakeWeight;
+    /** 最近一次维护标准重量的盘点人，对应 fl_detail_table.standard_user。 */
+    private String standardUser;
+
+    public String getStandardUser() {
+        return standardUser;
+    }
+
+    public void setStandardUser(String standardUser) {
+        this.standardUser = standardUser;
+    }
+    /** 查询条件：null 全部，true 已盘点，false 未盘点。 */
+    private Boolean hasStocktake;
+    private Boolean hasProductionDate;
+    public Boolean getHasProductionDate() { return hasProductionDate; }
+    public void setHasProductionDate(Boolean value) { hasProductionDate = value; }
+    /** 查询条件：null 全部，true 已登记标准克重，false 未登记。 */
+    private Boolean hasStandardWeight;
+
+    public Boolean getHasStocktake() {
+        return hasStocktake;
+    }
+
+    public void setHasStocktake(Boolean hasStocktake) {
+        this.hasStocktake = hasStocktake;
+    }
+
+    public Boolean getHasStandardWeight() {
+        return hasStandardWeight;
+    }
+
+    public void setHasStandardWeight(Boolean hasStandardWeight) {
+        this.hasStandardWeight = hasStandardWeight;
+    }
+
+    public BigDecimal getVirtualNumber() {
+        return virtualNumber;
+    }
+
+    public void setVirtualNumber(BigDecimal virtualNumber) {
+        this.virtualNumber = virtualNumber;
+    }
+
+    public BigDecimal getStocktakeWeight() {
+        return stocktakeWeight;
+    }
+
+    public void setStocktakeWeight(BigDecimal stocktakeWeight) {
+        this.stocktakeWeight = stocktakeWeight;
+    }
+    /** 最近一次维护标准重量时的清点总件数，映射 fl_detail_table.standard_number。 */
+    private Integer standardNumber;
+    /** 标准重量维护时实测的总件数。 */
+    private Integer totalPieces;
+    /** 标准重量维护时实测的总重量，单位：克。 */
+    private BigDecimal totalWeight;
+
+    public BigDecimal getStandardWeight() {
+        return standardWeight;
+    }
+
+    public void setStandardWeight(BigDecimal standardWeight) {
+        this.standardWeight = standardWeight;
+    }
+
+    public Integer getStandardNumber() {
+        return standardNumber;
+    }
+
+    public void setStandardNumber(Integer standardNumber) {
+        this.standardNumber = standardNumber;
+    }
+
+    public Integer getTotalPieces() {
+        return totalPieces;
+    }
+
+    public void setTotalPieces(Integer totalPieces) {
+        this.totalPieces = totalPieces;
+    }
+
+    public BigDecimal getTotalWeight() {
+        return totalWeight;
+    }
+
+    public void setTotalWeight(BigDecimal totalWeight) {
+        this.totalWeight = totalWeight;
+    }
+
+    public String getTransactionType() {
+        return transactionType;
+    }
+
+    public void setTransactionType(String transactionType) {
+        this.transactionType = transactionType;
+    }
+
+    public BigDecimal getFlNumbers() {
+        return flNumbers;
+    }
+
+    public void setFlNumbers(BigDecimal flNumbers) {
+        this.flNumbers = flNumbers;
+    }
 
     public Integer getUserId() {
         return userId;
@@ -60,6 +217,14 @@ public class Accessories {
 
     public void setUserId(Integer userId) {
         this.userId = userId;
+    }
+
+    public BigDecimal getTotalDemandNumber() {
+        return totalDemandNumber;
+    }
+
+    public void setTotalDemandNumber(BigDecimal totalDemandNumber) {
+        this.totalDemandNumber = totalDemandNumber;
     }
 
     public BigDecimal getDemandNumber() {

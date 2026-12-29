@@ -46,11 +46,26 @@
     </appender>
 
     <!-- AccessoriesController 单独输出到 api.log -->
+    <logger name="org.example.controller.FabricLocationStocktakeController" level="INFO" additivity="true">
+        <appender-ref ref="API_FILE" />
+    </logger>
     <logger name="org.example.controller.AccessoriesController" level="INFO" additivity="true">
         <appender-ref ref="API_FILE" />
     </logger>
 
+    <!-- AI问答题评分诊断日志：不输出API Key、题目或考生答案。 -->
+    <logger name="org.example.exam.ai" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="API_FILE" />
+        <appender-ref ref="ERROR_FILE" />
+    </logger>
+
     <!-- 全局日志级别 -->
+    <logger name="org.example.task.TimingAttendancePushTask" level="INFO" additivity="false">
+        <appender-ref ref="API_FILE" />
+        <appender-ref ref="ERROR_FILE" />
+    </logger>
+
     <root level="INFO">
 <!--        <appender-ref ref="CONSOLE" />-->
         <appender-ref ref="ERROR_FILE" />

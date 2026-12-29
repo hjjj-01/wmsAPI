@@ -25,6 +25,7 @@ import java.util.Map;
 public class YearController {
     @Autowired
     private YearService yearService;
+    /** 接口说明：HC添加用户；HTTP：POST /api/Year/hc/addUser。 */
     @PostMapping("/hc/addUser") //添加库位订单
     public ResponseEntity<Map<String,Object>> hcAddUser(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -52,6 +53,7 @@ public class YearController {
         }
     }
 
+    /** 接口说明：HC查询用户；HTTP：POST /api/Year/hc/getUser。 */
     @PostMapping("/hc/getUser")
     public ResponseEntity<Map<String,Object>> hcGetUser(){
         Map<String,Object> response = new HashMap<>();
@@ -74,6 +76,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：PD添加用户；HTTP：POST /api/Year/pd/addUser。 */
     @PostMapping("/pd/addUser") //添加库位订单
     public ResponseEntity<Map<String,Object>> pdAddUser(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -100,6 +103,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：PD查询用户；HTTP：POST /api/Year/pd/getUser。 */
     @PostMapping("/pd/getUser")
     public ResponseEntity<Map<String,Object>> pdGetUser(){
         Map<String,Object> response = new HashMap<>();
@@ -122,6 +126,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询不良用户；HTTP：POST /api/Year/pd/getBadUsers。 */
     @PostMapping("/pd/getBadUsers")
     public ResponseEntity<Map<String,Object>> getBadUsers(){
         Map<String,Object> response = new HashMap<>();
@@ -144,6 +149,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：完成良品任务；HTTP：POST /api/Year/pd/GoodComplete。 */
     @PostMapping("/pd/GoodComplete")
     public ResponseEntity<Map<String,Object>> GoodComplete(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -165,6 +171,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：完成不良任务；HTTP：POST /api/Year/pd/BadComplete。 */
     @PostMapping("/pd/BadComplete")
     public ResponseEntity<Map<String,Object>> BadComplete(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -186,6 +193,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：完成商品任务；HTTP：POST /api/Year/pd/GoodsComplete。 */
     @PostMapping("/pd/GoodsComplete")
     public ResponseEntity<Map<String,Object>> GoodsComplete(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -208,6 +216,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：HC设置用户；HTTP：POST /api/Year/hc/setUser。 */
     @PostMapping("/hc/setUser")
     public ResponseEntity<Map<String,Object>> hc_setUser(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -230,6 +239,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：重置大货用户；HTTP：POST /api/Year/pd/resetBig。 */
     @PostMapping("/pd/resetBig")
     public ResponseEntity<Map<String,Object>> resetBig(){
         Map<String,Object> response = new HashMap<>();
@@ -251,6 +261,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：重置大货不良用户；HTTP：POST /api/Year/pd/resetBigBad。 */
     @PostMapping("/pd/resetBigBad")
     public ResponseEntity<Map<String,Object>> resetBigBad(){
         Map<String,Object> response = new HashMap<>();
@@ -272,6 +283,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：删除大货用户；HTTP：POST /api/Year/pd/delBigUser。 */
     @PostMapping("/pd/delBigUser")
     public ResponseEntity<Map<String,Object>> delBigUser(){
         Map<String,Object> response = new HashMap<>();
@@ -293,6 +305,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：HC重置大货用户；HTTP：POST /api/Year/hc/resetBig。 */
     @PostMapping("/hc/resetBig")
     public ResponseEntity<Map<String,Object>> HCresetBig(){
         Map<String,Object> response = new HashMap<>();
@@ -314,6 +327,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：HC删除大货用户；HTTP：POST /api/Year/hc/delBigUser。 */
     @PostMapping("/hc/delBigUser")
     public ResponseEntity<Map<String,Object>> HCdelBigUser(){
         Map<String,Object> response = new HashMap<>();
@@ -336,6 +350,7 @@ public class YearController {
         }
     }
 
+    /** 接口说明：查询用户；HTTP：POST /api/Year/pd/selectUser。 */
     @PostMapping("/pd/selectUser")
     public ResponseEntity<Map<String,Object>> selectUser(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -356,6 +371,7 @@ public class YearController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询项目列表；HTTP：POST /api/Year/pd/getProgramList。 */
     @PostMapping("/pd/getProgramList")
     public ResponseEntity<Map<String,Object>> getProgramList(){
         Map<String,Object> response = new HashMap<>();
@@ -379,6 +395,7 @@ public class YearController {
         }
 
     }
+    /** 接口说明：设置投票；HTTP：POST /api/Year/pd/voteSet。 */
     @PostMapping("/pd/voteSet")
     public ResponseEntity<Map<String,Object>> voteSet(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -401,6 +418,7 @@ public class YearController {
         }
 
     }
+    /** 接口说明：查询项目总数；HTTP：POST /api/Year/pd/getProgramAllnum。 */
     @PostMapping("/pd/getProgramAllnum")
     public ResponseEntity<Map<String,Object>> getProgramAllnum(){
         Map<String,Object> response = new HashMap<>();

@@ -1,0 +1,50 @@
+-- 面料按名称派单盘点，独立记录任务与逐码明细。
+CREATE TABLE IF NOT EXISTS fl_fabric_material_stocktake_task (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    fabric_name VARCHAR(255) NOT NULL,
+    active_name VARCHAR(255) NULL,
+    user_id INT NOT NULL,
+    assignee VARCHAR(100) NOT NULL,
+    creator VARCHAR(200) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'assigned',
+    revision INT NOT NULL DEFAULT 0,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    start_time DATETIME NULL,
+    end_time DATETIME NULL,
+    finished_by VARCHAR(200) NULL,
+    UNIQUE KEY uk_material_stocktake_active_name (active_name),
+    KEY idx_material_stocktake_name (fabric_name,id),
+    KEY idx_material_stocktake_user (user_id,status,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fl_fabric_material_stocktake_item (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    task_id BIGINT NOT NULL,
+    fabric_code VARCHAR(255) NOT NULL,
+    fabric_name VARCHAR(255) NULL,
+    fabric_color VARCHAR(255) NULL,
+    fabric_spec VARCHAR(255) NULL,
+    fabric_unit VARCHAR(255) NULL,
+    expected TINYINT NOT NULL DEFAULT 1,
+    scanned TINYINT NOT NULL DEFAULT 0,
+    is_extra TINYINT NOT NULL DEFAULT 0,
+    known_code TINYINT NOT NULL DEFAULT 0,
+    missing_confirmed TINYINT NOT NULL DEFAULT 0,
+    initial_state LONGTEXT NOT NULL,
+    baseline_state LONGTEXT NOT NULL,
+    original_box VARCHAR(1000) NULL,
+    current_box VARCHAR(1000) NULL,
+    original_weight DECIMAL(20,6) NULL,
+    baseline_weight DECIMAL(20,6) NULL,
+    measured_weight DECIMAL(20,6) NULL,
+    difference_weight DECIMAL(20,6) NULL,
+    conflict_note VARCHAR(500) NULL,
+    scan_time DATETIME NULL,
+    scan_by VARCHAR(200) NULL,
+    weigh_time DATETIME NULL,
+    weigh_by VARCHAR(200) NULL,
+    applied_time DATETIME NULL,
+    UNIQUE KEY uk_material_stocktake_item (task_id,fabric_code),
+    CONSTRAINT fk_material_stocktake_task FOREIGN KEY (task_id)
+        REFERENCES fl_fabric_material_stocktake_task(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -17,6 +17,7 @@ import java.util.Map;
 public class WpsController {
     @Autowired
     private WpsService wpsService;
+    /** 接口说明：上传WPS数据；HTTP：POST /api/wps/upload。 */
     @PostMapping("/upload")
     public ResponseEntity<?> upload(@RequestBody Wps wps){
         Map<String, Object> response = new HashMap<>();

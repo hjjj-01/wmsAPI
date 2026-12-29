@@ -5,6 +5,8 @@ import org.example.timing.model.TimingReport;
 import org.example.timing.repository.TimingRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,13 +23,19 @@ public class TimingService {
         this.repo = repo;
         this.reportNotifyService = reportNotifyService;
     }
-    public List<Map<String, Object>> projects() { return repo.projects(); }
+    public List<Map<String, Object>> projects() { return repo.projects(Boolean.TRUE); }
+    public List<Map<String, Object>> projects(Boolean enabledOnly) { return repo.projects(enabledOnly); }
     public void addProject(TimingProject p) { if (p != null && (p.getLevel() == null || p.getLevel() == 1)) p.setParentId(0); repo.addProject(p); }
     public void updateProject(TimingProject p) { repo.updateProject(p); }
     public void deleteProject(Integer id) { repo.deleteProject(id); }
     public void addReport(TimingReport r) {
         if (r == null) throw new IllegalArgumentException("汇报内容不能为空");
         if (!hasText(r.getEmployee())) throw new IllegalArgumentException("提交人不能为空");
+        r.setEmployee(r.getEmployee().trim());
+        Map<String, Object> submitter = repo.submitterRoles(r.getEmployee());
+        if (submitter != null && restrictedSubmitter(submitter)) {
+            throw new IllegalArgumentException("登记人岗位为压包员或上架员，不能提交计时登记");
+        }
         if (r.getPieceCount() == null || r.getPieceCount().trim().isEmpty()) throw new IllegalArgumentException("件数和单位不能为空");
         if (!repo.isSecondProject(r.getProjectId())) throw new IllegalArgumentException("只能提交二级项目");
         if (hasText(r.getStartTime()) && hasText(r.getEndTime())) {
@@ -38,16 +46,36 @@ public class TimingService {
         repo.ensureSubmitter(r.getEmployee());
         repo.addReport(r);
     }
+
+    private boolean restrictedSubmitter(Map<String, Object> submitter) {
+        return restrictedRole(submitter.get("role"));
+    }
+
+    private boolean restrictedRole(Object value) {
+        String role = value == null ? "" : String.valueOf(value).trim();
+        return "压包员".equals(role) || "上架员".equals(role);
+    }
     public List<Map<String, Object>> submitters() { return repo.submitters(); }
+    public List<Map<String, Object>> managedSubmitters() { return repo.submitters(true); }
+
+    public void setSubmitterHidden(String name, boolean hidden) {
+        if (name == null || name.trim().isEmpty()) throw new IllegalArgumentException("提交人姓名不能为空");
+        if (!repo.setSubmitterHidden(name.trim(), hidden)) throw new IllegalArgumentException("提交人不存在，请刷新名单");
+    }
+
     public void updateSubmitter(String name, String position) {
         updateSubmitter(name, position, null);
     }
 
     public void updateSubmitter(String name, String position, String group) {
+        updateSubmitter(name, position, group, null);
+    }
+
+    public void updateSubmitter(String name, String position, String group, String positionType) {
         if (name == null || name.trim().isEmpty()) throw new IllegalArgumentException("提交人姓名不能为空");
         if (position != null && (position.contains("；") || position.contains(";"))) throw new IllegalArgumentException("一个人只能填写一个岗位");
         repo.ensureSubmitter(name);
-        repo.updateSubmitter(name, position, group);
+        repo.updateSubmitter(name, position, group, positionType);
     }
 
     /**
@@ -74,7 +102,10 @@ public class TimingService {
                 lunchSeconds += Duration.between(overlapStart, overlapEnd).getSeconds();
             }
         }
-        return (elapsedSeconds - lunchSeconds) / 3600d;
+        double hours = (elapsedSeconds - lunchSeconds) / 3600d;
+        return BigDecimal.valueOf(hours)
+            .setScale(1, RoundingMode.HALF_UP)
+            .doubleValue();
     }
 
     private LocalDateTime parseDateTime(String value) {
@@ -124,6 +155,7 @@ public class TimingService {
         if (repo.voidReport(id) <= 0) {
             throw new IllegalArgumentException("汇报记录作废失败");
         }
-        reportNotifyService.notifyVoided(report);
+        // 已停用计时汇报作废后的飞书通知，保留原调用便于后续恢复。
+        // reportNotifyService.notifyVoided(report);
     }
 }

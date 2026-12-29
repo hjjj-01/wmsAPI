@@ -10,6 +10,7 @@ public class StorageRecord {
     private String storage;
     private String orderNo;
     private List<String> orderNos;
+    private List<String> pickingNos;
     private Integer pageSize;
     private Integer pageNum;
     private Integer boxNum;
@@ -126,6 +127,14 @@ public class StorageRecord {
 
     public void setOrderNos(List<String> orderNos) {
         this.orderNos = orderNos;
+    }
+
+    public List<String> getPickingNos() {
+        return pickingNos;
+    }
+
+    public void setPickingNos(List<String> pickingNos) {
+        this.pickingNos = pickingNos;
     }
 
     public String getOrderNo() {

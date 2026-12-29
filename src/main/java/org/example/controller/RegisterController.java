@@ -18,6 +18,7 @@ public class RegisterController {
     @Autowired
     private RegisterService registerService;
 
+    /** 接口说明：登记设置记录；HTTP：POST /api/register/registerSetRecord。 */
     @PostMapping("/registerSetRecord")
     public ResponseEntity<?> registerSetRecord(@RequestBody RegisterSetRecord registerSetRecord) {
         Map<String, Object> response = new HashMap<>();
@@ -40,6 +41,7 @@ public class RegisterController {
         }
     }
 
+    /** 接口说明：查询登记设置记录列表；HTTP：POST /api/register/searchRegisterSetRecordList。 */
     @PostMapping("/searchRegisterSetRecordList")
     public ResponseEntity<?> searchRegisterSetRecordList(@RequestBody RegisterSetRecord registerSetRecord) {
         Map<String, Object> response = new HashMap<>();

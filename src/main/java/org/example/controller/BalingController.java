@@ -20,6 +20,7 @@ import java.util.Map;
 public class BalingController {
     @Autowired
     private BalingService balingService;
+    /** 接口说明：查询辅料列表；HTTP：POST /api/baling/selectAccessorieslList。 */
     @PostMapping("/selectAccessorieslList")
     public ResponseEntity<?> selectAccessorieslList(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -35,6 +36,7 @@ public class BalingController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询设备列表；HTTP：POST /api/baling/selectDeviceList。 */
     @PostMapping("/selectDeviceList")
     public ResponseEntity<?> selectDeviceList(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -50,6 +52,7 @@ public class BalingController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：新增维修记录；HTTP：POST /api/baling/addRepairRecord。 */
     @PostMapping("/addRepairRecord")
     public ResponseEntity<?> addRepairRecord(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -71,6 +74,7 @@ public class BalingController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询维修记录列表；HTTP：POST /api/baling/selectRepairRecordList。 */
     @PostMapping("/selectRepairRecordList")
     public ResponseEntity<?> selectRepairRecordList(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -86,6 +90,7 @@ public class BalingController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：新增辅料库存；HTTP：POST /api/baling/addAccessoriesStorage。 */
     @PostMapping("/addAccessoriesStorage")
     public ResponseEntity<?> addAccessoriesStorage(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -107,6 +112,7 @@ public class BalingController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：新增辅料类型；HTTP：POST /api/baling/addAccessoriesType。 */
     @PostMapping("/addAccessoriesType")
     public ResponseEntity<?> addAccessoriesType(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -128,6 +134,7 @@ public class BalingController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：编辑设备信息；HTTP：POST /api/baling/editDevice。 */
     @PostMapping("/editDevice")
     public ResponseEntity<?> editDevice(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -149,6 +156,7 @@ public class BalingController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：更新维修记录；HTTP：POST /api/baling/updateRepairRecord。 */
     @PostMapping("/updateRepairRecord")
     public ResponseEntity<?> updateRepairRecord(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -170,6 +178,7 @@ public class BalingController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：更新辅料库存；HTTP：POST /api/baling/updateAccessoriesStorage。 */
     @PostMapping("/updateAccessoriesStorage")
     public ResponseEntity<?> updateAccessoriesStorage(@RequestBody Baling baling){
         Map<String,Object> response = new HashMap<>();
@@ -191,6 +200,7 @@ public class BalingController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：批量新增机器；HTTP：POST /api/baling/batchAddMachine。 */
     @PostMapping("/batchAddMachine")
     public ResponseEntity<?> batchAddMachine(@RequestBody List<Baling> balingList){
         Map<String,Object> response = new HashMap<>();

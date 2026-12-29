@@ -16,7 +16,6 @@ public class RegisterRepository {
     private JdbcTemplate jdbcTemplate;
 
     public int registerSetRecord(RegisterSetRecord registerSetRecord) {
-        syncRegisterSetRecordTable();
         String sql = "insert into register_set_record set submitter = ?,factory_code = ?,remark = ?,image_path = ?,check_no = ?,create_time = now()";
         return jdbcTemplate.update(sql,
                 registerSetRecord.getSubmitter(),
@@ -27,7 +26,6 @@ public class RegisterRepository {
     }
 
     public Map<String, Object> searchRegisterSetRecordList(RegisterSetRecord registerSetRecord, int offset) {
-        syncRegisterSetRecordTable();
         StringBuilder sql = new StringBuilder("select * from register_set_record_view where 1 = 1");
         StringBuilder countSql = new StringBuilder("select count(*) from register_set_record_view where 1 = 1");
         List<Object> params = new ArrayList<>();
@@ -83,44 +81,4 @@ public class RegisterRepository {
         }
     }
 
-    private void syncRegisterSetRecordTable() {
-        String sql = "create table if not exists register_set_record ("
-                + "id int primary key auto_increment,"
-                + "submitter varchar(100),"
-                + "factory_code varchar(100),"
-                + "remark text,"
-                + "image_path text,"
-                + "check_no varchar(255),"
-                + "create_time datetime default current_timestamp,"
-                + "index idx_submitter (submitter),"
-                + "index idx_factory_code (factory_code),"
-                + "index idx_check_no (check_no),"
-                + "index idx_create_time (create_time)"
-                + ") engine=InnoDB default charset=utf8mb4";
-        jdbcTemplate.execute(sql);
-        addColumnIfMissing("submitter", "alter table register_set_record add column submitter varchar(100)");
-        addColumnIfMissing("factory_code", "alter table register_set_record add column factory_code varchar(100)");
-        dropColumnIfExists("program_list");
-        dropColumnIfExists("program_code");
-    }
-
-    private void addColumnIfMissing(String columnName, String alterSql) {
-        Integer count = jdbcTemplate.queryForObject(
-                "select count(*) from information_schema.columns where table_schema = database() and table_name = 'register_set_record' and column_name = ?",
-                new Object[]{columnName},
-                Integer.class);
-        if (count == null || count == 0) {
-            jdbcTemplate.execute(alterSql);
-        }
-    }
-
-    private void dropColumnIfExists(String columnName) {
-        Integer count = jdbcTemplate.queryForObject(
-                "select count(*) from information_schema.columns where table_schema = database() and table_name = 'register_set_record' and column_name = ?",
-                new Object[]{columnName},
-                Integer.class);
-        if (count != null && count > 0) {
-            jdbcTemplate.execute("alter table register_set_record drop column " + columnName);
-        }
-    }
 }

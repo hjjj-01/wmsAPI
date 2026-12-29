@@ -49,6 +49,9 @@ public class FeiShuController {
     }
 
     @GetMapping("/change")
+    /**
+     * GET /api/feishu/change：接收并记录飞书变更请求参数。
+     */
     public ResponseEntity<?> changeGet(
             @RequestParam("baseList") List<String> baseList,
             @RequestParam("realList") List<String> realList) {
@@ -57,6 +60,9 @@ public class FeiShuController {
     }
 
     @PostMapping("/change")
+    /**
+     * POST /api/feishu/change：提交飞书变更数据并执行同步处理。
+     */
     public ResponseEntity<?> changePost(@RequestBody Feishu feishu) {
         logger.info("[/change POST] {}", feishu);
         try{

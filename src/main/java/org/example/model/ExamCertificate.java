@@ -6,6 +6,8 @@ package org.example.model;
  */
 public class ExamCertificate {
     private Integer id;
+    /** 证书所属仓库。 */
+    private Integer warehouseId;
     private String certCode;
     private Integer userId;
     private String userName;
@@ -19,6 +21,9 @@ public class ExamCertificate {
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
+
+    public Integer getWarehouseId() { return warehouseId; }
+    public void setWarehouseId(Integer warehouseId) { this.warehouseId = warehouseId; }
 
     public String getCertCode() { return certCode; }
     public void setCertCode(String certCode) { this.certCode = certCode; }

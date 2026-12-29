@@ -1,9 +1,13 @@
 package org.example.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class User {
     private String userName;
     private String userPwd;
     private String nickName;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String searchKeyword;
     private int userStatus;
     private int pageSize;
     private int pageNum;
@@ -40,6 +44,14 @@ public class User {
 
     public void setNickName(String nickName) {
         this.nickName = nickName;
+    }
+
+    public String getSearchKeyword() {
+        return searchKeyword;
+    }
+
+    public void setSearchKeyword(String searchKeyword) {
+        this.searchKeyword = searchKeyword;
     }
 
     public int getUserStatus() {

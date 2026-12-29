@@ -21,6 +21,19 @@ public class PermissionService {
         return permissionRepository.findActiveUserIdByUsername(username);
     }
 
+    /**
+     * 登录账号 → 显示姓名（user_table.nick_name）。
+     * 与手工建单的「创建人」口径保持一致（手工单存的是姓名，不是账号）；
+     * 账号查不到时回退为账号本身。
+     */
+    public String findDisplayNameByUsername(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            return "";
+        }
+        String nickName = permissionRepository.findDisplayNameByUsername(username.trim());
+        return nickName == null || nickName.trim().isEmpty() ? username.trim() : nickName.trim();
+    }
+
     public List<GrantedAuthority> getAuthoritiesByUserId(Integer userId) {
         return permissionRepository.findPermissionCodesByUserId(userId)
                 .stream()

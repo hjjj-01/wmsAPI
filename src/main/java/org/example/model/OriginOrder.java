@@ -12,8 +12,19 @@ public class OriginOrder {
     private String count;
     private String factory;
     private String remark;
+    private String unexpectedSituation;
+    private Integer isUrgent;
     private String createTime;
     private String createOperator;
+    private String planOrderDate;
+    /** 排单时间：OMS 排单消息的时间，自动建单时写入；合同签订时间(planOrderDate)为空时时效按它算。 */
+    private String scheduleTime;
+    /** 中台出库状态：0未确认 / 1已中台出库（文员在 OMS 完成库存发货后回本系统确认）。 */
+    private Integer omsOutStatus;
+    private String omsOutTime;
+    private String omsOutOperator;
+    private String partialShippingTime;
+    private String completeShippingTime;
     private List<Accessories> accessoriesList;
     private Integer pageSize;
     private Integer pageNum;
@@ -32,6 +43,25 @@ public class OriginOrder {
     private String imageUrl;
     private Integer isOutNo;
     private List<Accessories> items;
+
+    private String endTimeFirst;
+    private String endTimeLast;
+
+    public String getEndTimeFirst() {
+        return endTimeFirst;
+    }
+
+    public void setEndTimeFirst(String endTimeFirst) {
+        this.endTimeFirst = endTimeFirst;
+    }
+
+    public String getEndTimeLast() {
+        return endTimeLast;
+    }
+
+    public void setEndTimeLast(String endTimeLast) {
+        this.endTimeLast = endTimeLast;
+    }
 
     public List<Accessories> getItems() {
         return items;
@@ -243,6 +273,22 @@ public class OriginOrder {
         this.remark = remark;
     }
 
+    public String getUnexpectedSituation() {
+        return unexpectedSituation;
+    }
+
+    public void setUnexpectedSituation(String unexpectedSituation) {
+        this.unexpectedSituation = unexpectedSituation;
+    }
+
+    public Integer getIsUrgent() {
+        return isUrgent;
+    }
+
+    public void setIsUrgent(Integer isUrgent) {
+        this.isUrgent = isUrgent;
+    }
+
     public String getCreateTime() {
         return createTime;
     }
@@ -257,6 +303,62 @@ public class OriginOrder {
 
     public void setCreateOperator(String createOperator) {
         this.createOperator = createOperator;
+    }
+
+    public String getPlanOrderDate() {
+        return planOrderDate;
+    }
+
+    public void setPlanOrderDate(String planOrderDate) {
+        this.planOrderDate = planOrderDate;
+    }
+
+    public String getScheduleTime() {
+        return scheduleTime;
+    }
+
+    public void setScheduleTime(String scheduleTime) {
+        this.scheduleTime = scheduleTime;
+    }
+
+    public Integer getOmsOutStatus() {
+        return omsOutStatus;
+    }
+
+    public void setOmsOutStatus(Integer omsOutStatus) {
+        this.omsOutStatus = omsOutStatus;
+    }
+
+    public String getOmsOutTime() {
+        return omsOutTime;
+    }
+
+    public void setOmsOutTime(String omsOutTime) {
+        this.omsOutTime = omsOutTime;
+    }
+
+    public String getOmsOutOperator() {
+        return omsOutOperator;
+    }
+
+    public void setOmsOutOperator(String omsOutOperator) {
+        this.omsOutOperator = omsOutOperator;
+    }
+
+    public String getPartialShippingTime() {
+        return partialShippingTime;
+    }
+
+    public void setPartialShippingTime(String partialShippingTime) {
+        this.partialShippingTime = partialShippingTime;
+    }
+
+    public String getCompleteShippingTime() {
+        return completeShippingTime;
+    }
+
+    public void setCompleteShippingTime(String completeShippingTime) {
+        this.completeShippingTime = completeShippingTime;
     }
 
     public List<Accessories> getAccessoriesList() {
@@ -287,6 +389,10 @@ public class OriginOrder {
                 ", isOutNo=" + isOutNo +
                 ", createTime='" + createTime + '\'' +
                 ", createOperator='" + createOperator + '\'' +
+                ", planOrderDate='" + planOrderDate + '\'' +
+                ", partialShippingTime='" + partialShippingTime + '\'' +
+                ", completeShippingTime='" + completeShippingTime + '\'' +
+                ", isUrgent=" + isUrgent +
                 ", pageSize=" + pageSize +
                 ", pageNum=" + pageNum +
                 '}';

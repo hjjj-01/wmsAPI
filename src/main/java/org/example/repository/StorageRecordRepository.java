@@ -99,11 +99,21 @@ public class StorageRecordRepository {
     public List<StorageRecord> storageRecordList(StorageRecord storageRecord,Integer offset){
         StringBuilder sql = new StringBuilder("select * from storage_record_table where 1=1");
         List<Object> params = new ArrayList<>();
-        if(storageRecord.getOrderNo() != null && !storageRecord.getOrderNo().isEmpty()){
+        if(storageRecord.getOrderNos() != null && !storageRecord.getOrderNos().isEmpty()){
+            sql.append(" and order_no in (");
+            appendPlaceholders(sql, storageRecord.getOrderNos().size());
+            sql.append(")");
+            params.addAll(storageRecord.getOrderNos());
+        } else if(storageRecord.getOrderNo() != null && !storageRecord.getOrderNo().isEmpty()){
             sql.append(" and order_no like concat('%', ?, '%')");
             params.add(storageRecord.getOrderNo());
         }
-        if(storageRecord.getPickingNo() != null && !storageRecord.getPickingNo().isEmpty()){
+        if(storageRecord.getPickingNos() != null && !storageRecord.getPickingNos().isEmpty()){
+            sql.append(" and picking_no in (");
+            appendPlaceholders(sql, storageRecord.getPickingNos().size());
+            sql.append(")");
+            params.addAll(storageRecord.getPickingNos());
+        } else if(storageRecord.getPickingNo() != null && !storageRecord.getPickingNo().isEmpty()){
             sql.append(" and picking_no like concat('%', ?, '%')");
             params.add(storageRecord.getPickingNo());
         }
@@ -126,6 +136,13 @@ public class StorageRecordRepository {
             s.setWorkNo(rs.getString("work_no"));
             return s;
         });
+    }
+
+    private void appendPlaceholders(StringBuilder sql, int count) {
+        for (int i = 0; i < count; i++) {
+            if (i > 0) sql.append(",");
+            sql.append("?");
+        }
     }
 
     @Transactional

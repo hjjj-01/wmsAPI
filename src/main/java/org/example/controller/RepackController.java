@@ -20,6 +20,7 @@ public class RepackController {
     @Autowired
     private RepackService repackService;
 
+    /** 接口说明：校验重包信息；HTTP：POST /api/repack/verify。 */
     @PostMapping("/verify")
     public ResponseEntity<?> verify(@RequestBody Repack repack){
         Map<String,Object> response = new HashMap<>();
@@ -43,6 +44,7 @@ public class RepackController {
         }
     }
 
+    /** 接口说明：查询重包记录；HTTP：POST /api/repack/selectRecord。 */
     @PostMapping("/selectRecord")
     public ResponseEntity<?> selectRecord(@RequestBody Repack repack){
         Map<String,Object> response = new HashMap<>();
@@ -66,6 +68,7 @@ public class RepackController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：完成重包校验；HTTP：POST /api/repack/completeVerify。 */
     @PostMapping("/completeVerify")
     public ResponseEntity<?> completeVerify(@RequestBody Repack repack){
         Map<String,Object> response = new HashMap<>();

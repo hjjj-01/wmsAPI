@@ -25,6 +25,9 @@ public class FullInspectionHandoverController {
     // ==================== 后台管理 ====================
 
     @PostMapping("/admin/getNextHandoverNo")
+    /**
+     * POST /api/fullInspectionHandover/admin/getNextHandoverNo：生成下一张全检交接单号。
+     */
     public ResponseEntity<?> getNextHandoverNo() {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -41,6 +44,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/admin/createHandover")
+    /**
+     * POST /api/fullInspectionHandover/admin/createHandover：创建全检交接单及明细。
+     */
     public ResponseEntity<?> createHandover(@RequestBody Map<String, Object> params) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -58,6 +64,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/admin/listHandover")
+    /**
+     * POST /api/fullInspectionHandover/admin/listHandover：分页查询全检交接单列表。
+     */
     public ResponseEntity<?> listHandover(@RequestBody FullInspectionHandover handover) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -75,6 +84,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/admin/getHandoverDetail")
+    /**
+     * POST /api/fullInspectionHandover/admin/getHandoverDetail：查询交接单及其明细详情。
+     */
     public ResponseEntity<?> getHandoverDetail(@RequestBody Map<String, Object> params) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -92,6 +104,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/admin/deleteHandover")
+    /**
+     * POST /api/fullInspectionHandover/admin/deleteHandover：删除指定全检交接单。
+     */
     public ResponseEntity<?> deleteHandover(@RequestBody Map<String, Object> params) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -109,6 +124,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/admin/updateItem")
+    /**
+     * POST /api/fullInspectionHandover/admin/updateItem：更新全检交接单明细项。
+     */
     public ResponseEntity<?> updateItem(@RequestBody FullInspectionHandoverItem item) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -127,6 +145,9 @@ public class FullInspectionHandoverController {
     // ==================== 全检员工操作 ====================
 
     @PostMapping("/staff/scanHandover")
+    /**
+     * POST /api/fullInspectionHandover/staff/scanHandover：员工扫描交接单号并获取交接信息。
+     */
     public ResponseEntity<?> scanHandover(@RequestBody Map<String, Object> params) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -149,6 +170,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/staff/completeItem")
+    /**
+     * POST /api/fullInspectionHandover/staff/completeItem：员工完成交接单中的单个明细项。
+     */
     public ResponseEntity<?> completeItem(@RequestBody Map<String, Object> params) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -169,6 +193,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/staff/completeHandover")
+    /**
+     * POST /api/fullInspectionHandover/staff/completeHandover：员工提交整张交接单完成状态。
+     */
     public ResponseEntity<?> completeHandover(@RequestBody Map<String, Object> params) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -189,6 +216,9 @@ public class FullInspectionHandoverController {
     // ==================== 环节登记 ====================
 
     @PostMapping("/register/add")
+    /**
+     * POST /api/fullInspectionHandover/register/add：登记全检交接环节记录。
+     */
     public ResponseEntity<?> addRegister(@RequestBody FullInspectionHandoverRegister register) {
         Map<String, Object> response = new HashMap<>();
         try {
@@ -205,6 +235,9 @@ public class FullInspectionHandoverController {
     }
 
     @PostMapping("/register/list")
+    /**
+     * POST /api/fullInspectionHandover/register/list：查询指定交接单的环节登记记录。
+     */
     public ResponseEntity<?> getRegisterList(@RequestBody Map<String, Object> params) {
         Map<String, Object> response = new HashMap<>();
         try {

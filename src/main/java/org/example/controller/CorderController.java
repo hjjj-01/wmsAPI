@@ -27,6 +27,7 @@ public class CorderController {
     @Autowired
     private CordersService cordersService;
     //添加订单
+    /** 接口说明：新增配货单；HTTP：POST /api/Corders/setCorders。 */
     @PostMapping("/setCorders")
     public ResponseEntity<Map<String,Object>> addOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -55,6 +56,7 @@ public class CorderController {
         }
     }
    //查询订单
+    /** 接口说明：查询配货单；HTTP：GET /api/Corders/checkCorders。 */
     @GetMapping("/checkCorders")
     public ResponseEntity<Map<String,Object>> checkOrders(){
         Map<String,Object> response = new HashMap<>();
@@ -79,6 +81,7 @@ public class CorderController {
         }
     }
     //查询缺货记录
+    /** 接口说明：查询缺货商品；HTTP：GET /api/Corders/getLackGoods。 */
     @GetMapping("/getLackGoods")
     public ResponseEntity<Map<String,Object>> getLackGoods(){
         Map<String,Object> response = new HashMap<>();
@@ -103,6 +106,7 @@ public class CorderController {
 
     }
     //查询已完成订单
+    /** 接口说明：完成配货单；HTTP：POST /api/Corders/checkCordersComplete。 */
     @PostMapping("/checkCordersComplete")
     public ResponseEntity<Map<String,Object>> checkCordersComplete(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -131,6 +135,7 @@ public class CorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询订单；HTTP：POST /api/Corders/getOrders。 */
     @PostMapping("/getOrders")
     public ResponseEntity<Map<String,Object>> getOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -158,6 +163,7 @@ public class CorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：提交配货数量；HTTP：POST /api/Corders/commitjh。 */
     @PostMapping("/commitjh")
     public ResponseEntity<Map<String,Object>> commitjh(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -185,6 +191,7 @@ public class CorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询已提交数量；HTTP：POST /api/Corders/getCommitNum。 */
     @PostMapping("/getCommitNum")
     public ResponseEntity<Map<String,Object>> getCommitNum(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -213,6 +220,7 @@ public class CorderController {
 
         }
     }
+    /** 接口说明：查询配货日志；HTTP：POST /api/Corders/getJhLog。 */
     @PostMapping("/getJhLog")
     public ResponseEntity<Map<String,Object>> getJhLog(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -235,6 +243,7 @@ public class CorderController {
         }
     }
     //缺货
+    /** 接口说明：处理缺货商品；HTTP：POST /api/Corders/lackGoods。 */
     @PostMapping("/lackGoods")
     public ResponseEntity<Map<String,Object>> lackGoods(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -263,6 +272,7 @@ public class CorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：校验SKU库存；HTTP：POST /api/Corders/checkSkuStorage。 */
     @PostMapping("/checkSkuStorage")
     public ResponseEntity<Map<String,Object>> checkSkuStorage(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -290,6 +300,7 @@ public class CorderController {
         }
     }
     //查询C单拣货后台实时进度
+    /** 接口说明：查询配货主视图；HTTP：POST /api/Corders/getJhMainView。 */
     @PostMapping("/getJhMainView")
     public ResponseEntity<Map<String,Object>> getJhMainView(@RequestBody Orders orders){
         Map<String,Object> res = new HashMap<>();
@@ -312,6 +323,7 @@ public class CorderController {
             return new ResponseEntity<>(res,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询重包信息；HTTP：GET /api/Corders/getRepackInfo。 */
     @GetMapping("/getRepackInfo")
     public ResponseEntity<Map<String,Object>> getRepackInfo(@RequestParam("sku") String sku){
         Map<String,Object> res = new HashMap<>();

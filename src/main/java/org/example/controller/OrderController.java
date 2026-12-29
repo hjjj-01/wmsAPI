@@ -28,6 +28,7 @@ import java.util.Map;
 public class OrderController {
     @Autowired
     private ordersService ordersService;
+    /** 接口说明：新增库位订单；HTTP：POST /api/Orders/addOrders。 */
     @PostMapping("/addOrders") //添加库位订单
     public ResponseEntity<Map<String,Object>> addOrders(@RequestBody List<Orders> orderlist){
         Map<String,Object> response = new HashMap<>();
@@ -65,6 +66,7 @@ public class OrderController {
         }
     }
 
+    /** 接口说明：查询订单；HTTP：POST /api/Orders/getOrders。 */
     @PostMapping("/getOrders")
     public ResponseEntity<Map<String,Object>> getOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -94,6 +96,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询上级订单；HTTP：POST /api/Orders/getSupOrders。 */
     @PostMapping("/getSupOrders")
     public ResponseEntity<Map<String,Object>> getSupOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -123,6 +126,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：退回库位订单；HTTP：POST /api/Orders/backOrders。 */
     @PostMapping("/backOrders")
     public ResponseEntity<Map<String,Object>> backOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -153,6 +157,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：退回上级订单；HTTP：POST /api/Orders/backSupOrders。 */
     @PostMapping("/backSupOrders")
     public ResponseEntity<Map<String,Object>> backSupOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -183,6 +188,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询订单；HTTP：POST /api/Orders/checkOrders。 */
     @PostMapping("/checkOrders")
     public ResponseEntity<Map<String,Object>> checkOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -212,6 +218,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：审核订单；HTTP：POST /api/Orders/checkingOrders。 */
     @PostMapping("/checkingOrders")
     public ResponseEntity<Map<String,Object>> checkingOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -241,6 +248,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询工作审核视图；HTTP：POST /api/Orders/checkworkView。 */
     @PostMapping("/checkworkView")
     public ResponseEntity<Map<String,Object>> checkworkView(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -270,6 +278,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：完成订单；HTTP：POST /api/Orders/completeOrders。 */
     @PostMapping("/completeOrders")
     public ResponseEntity<Map<String,Object>> completeOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -298,6 +307,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：修改订单备注；HTTP：POST /api/Orders/changeRemark。 */
     @PostMapping("/changeRemark")
     public ResponseEntity<Map<String,Object>> changeRemark(@RequestBody List<Orders> ordersList){
         Map<String,Object> response = new HashMap<>();
@@ -325,6 +335,7 @@ public class OrderController {
         }
     }
     //取单2
+    /** 接口说明：查询二级订单；HTTP：POST /api/Orders/getOrdersSecond。 */
     @PostMapping("/getOrdersSecond")
     public ResponseEntity<Map<String,Object>> getOrdersSecond(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -354,6 +365,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询全部二级订单；HTTP：POST /api/Orders/getOrdersSecondAll。 */
     @PostMapping("/getOrdersSecondAll")
     public ResponseEntity<Map<String,Object>> getOrdersSecondAll(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -383,6 +395,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：设置多货位商品；HTTP：POST /api/Orders/setMulgoods。 */
     @PostMapping("/setMulgoods")
     public ResponseEntity<Map<String,Object>> setMulgoods(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -411,6 +424,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：取消订单；HTTP：POST /api/Orders/cancelOrders。 */
     @PostMapping("/cancelOrders")
     public ResponseEntity<Map<String,Object>> cancelOrders(@RequestBody List<Orders> orders){
         Map<String,Object> response = new HashMap<>();
@@ -438,6 +452,7 @@ public class OrderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：完成作业；HTTP：POST /api/Orders/completeWork。 */
     @PostMapping("/completeWork")
     public ResponseEntity<Map<String,Object>> completeWork(@RequestBody List<Orders> orders){
         Map<String,Object> response = new HashMap<>();
@@ -466,6 +481,7 @@ public class OrderController {
         }
 
     }
+    /** 接口说明：查询员工；HTTP：GET /api/Orders/getEmployee。 */
     @GetMapping("/getEmployee")
     public ResponseEntity<Map<String,Object>> getEmployee(){
         Map<String,Object> response = new HashMap<>();
@@ -481,6 +497,7 @@ public class OrderController {
         }
         return new ResponseEntity<>(response,HttpStatus.OK);
     }
+    /** 接口说明：查询SKU名称；HTTP：POST /api/Orders/getSkuName。 */
     @PostMapping("/getSkuName")
     public ResponseEntity<Map<String,Object>> getSkuName (@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -509,6 +526,7 @@ public class OrderController {
             this.person = person;
         }
     }
+    /** 接口说明：提交人脸信息；HTTP：POST /api/Orders/commitFace。 */
     @PostMapping("/commitFace")
     public ResponseEntity<?> commitFace (@RequestBody FaceDTO faceDTO){
         Map<String,Object> response = new HashMap<>();
@@ -532,6 +550,7 @@ public class OrderController {
         }
 
     }
+    /** 接口说明：新增重包信息；HTTP：POST /api/Orders/addRepackInfo。 */
     @PostMapping("/addRepackInfo")
     public ResponseEntity<?> addRepackInfo (@RequestBody Orders orders) {
         Map<String, Object> response = new HashMap<>();
@@ -554,6 +573,7 @@ public class OrderController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：校验SKU；HTTP：POST /api/Orders/validateSku。 */
     @PostMapping("/validateSku")
     public ResponseEntity<?> validateSku (@RequestBody Packing packing){
         Map<String,Object> response = new HashMap<>();
@@ -576,6 +596,7 @@ public class OrderController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：提交打包SKU；HTTP：POST /api/Orders/commitPackSku。 */
     @PostMapping("/commitPackSku")
     public ResponseEntity<?> commitPackSku (@RequestBody List<Packing> packingList){
         Map<String,Object> response = new HashMap<>();
@@ -598,6 +619,7 @@ public class OrderController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询PDA打包记录；HTTP：POST /api/Orders/pdaPackSkuRecord。 */
     @PostMapping("/pdaPackSkuRecord")
     public ResponseEntity<?> pdaPackSkuRecord (@RequestBody Packing packing){
         Map<String,Object> response = new HashMap<>();

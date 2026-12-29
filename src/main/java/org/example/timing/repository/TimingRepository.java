@@ -5,7 +5,6 @@ import org.example.timing.model.TimingReport;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import javax.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,91 +17,65 @@ public class TimingRepository {
         this.jdbc = jdbc;
     }
 
-    @PostConstruct
-    public void init() {
-        jdbc.execute("create table if not exists timing_project (" +
-            "id int auto_increment primary key," +
-            "parent_id int not null default 0," +
-            "name varchar(120) not null," +
-            "positions varchar(500) not null default ''," +
-            "level tinyint not null default 1," +
-            "deleted tinyint not null default 0," +
-            "create_time timestamp default current_timestamp)");
-        jdbc.execute("create table if not exists timing_report (" +
-            "id int auto_increment primary key," +
-            "project_id int not null," +
-            "employee varchar(80) not null," +
-            "start_time datetime not null," +
-            "end_time datetime not null," +
-            "hours decimal(10,2) not null," +
-            "piece_count varchar(100) not null default ''," +
-            "remark varchar(500)," +
-            "create_time timestamp default current_timestamp)");
-        jdbc.execute("create table if not exists timing_submitter (" +
-            "name varchar(80) primary key," +
-            "position varchar(500) not null default ''," +
-            "`group` varchar(120) not null default '')");
-
-        // Existing installations are upgraded without requiring a migration script.
-        addColumnIfMissing("timing_project", "positions", "alter table timing_project add column positions varchar(500) not null default ''");
-        addColumnIfMissing("timing_project", "program_class", "alter table timing_project add column program_class varchar(20) not null default '计时项'");
-        addColumnIfMissing("timing_report", "piece_count", "alter table timing_report add column piece_count varchar(100) not null default ''");
-        addColumnIfMissing("timing_submitter", "group", "alter table timing_submitter add column `group` varchar(120) not null default ''");
-        try {
-            jdbc.execute("alter table timing_report modify column piece_count varchar(100) not null default ''");
-        } catch (Exception ignored) {
-            // The column may already have the desired type on older MySQL versions.
-        }
-    }
-
-    private void addColumnIfMissing(String table, String column, String sql) {
-        try {
-            jdbc.queryForObject("select " + quoteIdentifier(column) + " from " + table + " limit 1", Object.class);
-        } catch (Exception missing) {
-            try {
-                jdbc.execute(sql);
-            } catch (Exception ignored) {
-                // Concurrent startup or an already migrated schema is harmless.
-            }
-        }
-    }
-
-    private String quoteIdentifier(String identifier) {
-        return "`" + identifier.replace("`", "``") + "`";
-    }
-
     public List<Map<String, Object>> projects() {
-        return jdbc.queryForList(
-            "select p.id,p.parent_id parentId,p.name,p.positions,p.positions position,p.program_class programClass,p.level " +
-                "from timing_project p where p.deleted=0 order by p.level,p.id");
+        return projects(Boolean.TRUE);
+    }
+
+    public List<Map<String, Object>> projects(Boolean enabledOnly) {
+        StringBuilder sql = new StringBuilder(
+            "select p.id,p.parent_id parentId,p.name,"
+                + "coalesce(nullif(p.work_stages,''),p.positions) workStages,"
+                + "coalesce(nullif(p.work_stages,''),p.positions) positions,"
+                + "coalesce(nullif(p.work_stages,''),p.positions) position,"
+                + "p.program_class programClass,p.level,p.enabled,"
+                + "case when p.level=1 then p.enabled else case when parent.deleted=0 then coalesce(parent.enabled,0) else 0 end end effectiveEnabled "
+                + "from timing_project p left join timing_project parent on parent.id=p.parent_id "
+                + "where p.deleted=0");
+        if (Boolean.TRUE.equals(enabledOnly)) {
+            sql.append(" and p.enabled=1 and (p.level=1 or (parent.deleted=0 and parent.enabled=1))");
+        } else if (Boolean.FALSE.equals(enabledOnly)) {
+            sql.append(" and (p.enabled=0 or (p.level=2 and (parent.deleted<>0 or parent.enabled=0)))");
+        }
+        sql.append(" order by p.level,p.id");
+        return jdbc.queryForList(sql.toString());
     }
 
     public int addProject(TimingProject p) {
         int level = p.getLevel() == null ? 1 : p.getLevel();
         int parentId = level == 1 ? 0 : (p.getParentId() == null ? 0 : p.getParentId());
+        String workStages = projectWorkStages(p);
         return jdbc.update(
-            "insert into timing_project(parent_id,name,positions,program_class,level) values(?,?,?,?,?)",
+            "insert into timing_project(parent_id,name,positions,work_stages,program_class,level,enabled) values(?,?,?,?,?,?,?)",
             parentId,
             p.getName(),
-            projectPositions(p), p.getProgramClass() == null ? "计时项" : p.getProgramClass(),
-            level);
+            workStages,
+            workStages,
+            p.getProgramClass() == null ? "计时项" : p.getProgramClass(),
+            level,
+            p.getEnabled() == null ? 1 : p.getEnabled());
     }
 
     public int updateProject(TimingProject p) {
         int level = p.getLevel() == null ? 1 : p.getLevel();
         int parentId = level == 1 ? 0 : (p.getParentId() == null ? 0 : p.getParentId());
+        String workStages = projectWorkStages(p);
         return jdbc.update(
-            "update timing_project set name=?,parent_id=?,positions=?,program_class=?,level=? where id=?",
+            "update timing_project set name=?,parent_id=?,positions=?,work_stages=?,program_class=?,level=?,enabled=? where id=?",
             p.getName(),
             parentId,
-            projectPositions(p),
+            workStages,
+            workStages,
             p.getProgramClass() == null ? "计时项" : p.getProgramClass(),
             level,
+            p.getEnabled() == null ? 1 : p.getEnabled(),
             p.getId());
     }
 
-    private String projectPositions(TimingProject p) {
-        String value = p.getPositions();
+    private String projectWorkStages(TimingProject p) {
+        String value = p.getWorkStages();
+        if (value == null) {
+            value = p.getPositions();
+        }
         if (value == null) {
             value = p.getPosition();
         }
@@ -155,12 +128,33 @@ public class TimingRepository {
         }
         String normalized = name.trim();
         if (jdbc.queryForObject("select count(*) from timing_submitter where name=?", Integer.class, normalized) == 0) {
-            jdbc.update("insert into timing_submitter(name,position,`group`) values(?,?,?)", normalized, "", "");
+            jdbc.update("insert into timing_submitter(name,position,position_type,`group`) values(?,?,?,?)", normalized, "", "", "");
         }
     }
 
+    /** Returns the stored role fields for report submitter validation. */
+    public Map<String, Object> submitterRoles(String name) {
+        List<Map<String, Object>> rows = jdbc.queryForList(
+            "select `group` role from timing_submitter where name=?",
+            name == null ? "" : name.trim());
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
     public List<Map<String, Object>> submitters() {
-        return jdbc.queryForList("select name,position,`group` as `group` from timing_submitter order by name");
+        return submitters(false);
+    }
+
+    public List<Map<String, Object>> submitters(boolean includeHidden) {
+        return jdbc.queryForList("select name,position,position_type positionType,`group` as `group`,hidden from timing_submitter"
+            + (includeHidden ? "" : " where hidden=0") + " order by name");
+    }
+
+    /** Change visibility only; historical reports and submitter metadata remain intact. */
+    public boolean setSubmitterHidden(String name, boolean hidden) {
+        int updated = jdbc.update("update timing_submitter set hidden=? where name=?", hidden ? 1 : 0, name);
+        // Updating to the existing state is also successful (some drivers report zero changed rows).
+        return updated > 0 || jdbc.queryForObject(
+            "select count(*) from timing_submitter where name=?", Integer.class, name) > 0;
     }
 
     public int updateSubmitter(String name, String position) {
@@ -178,9 +172,21 @@ public class TimingRepository {
             name == null ? "" : name.trim());
     }
 
+    public int updateSubmitter(String name, String position, String group, String positionType) {
+        if (positionType == null) {
+            return updateSubmitter(name, position, group);
+        }
+        return jdbc.update("update timing_submitter set position=?,position_type=?,`group`=? where name=?",
+            position == null ? "" : position.trim(),
+            positionType.trim(),
+            group == null ? "" : group.trim(),
+            name == null ? "" : name.trim());
+    }
+
     public boolean isSecondProject(Integer id) {
         return jdbc.queryForObject(
-            "select count(*) from timing_project where id=? and level=2 and deleted=0",
+            "select count(*) from timing_project p left join timing_project parent on parent.id=p.parent_id "
+                + "where p.id=? and p.level=2 and p.deleted=0 and p.enabled=1 and parent.deleted=0 and parent.enabled=1",
             Integer.class,
             id) > 0;
     }
@@ -201,15 +207,15 @@ public class TimingRepository {
             employee,
             start,
             end,
-                "select r.employee,s.position submitterPosition,s.`group` submitterGroup," +
-                "p.name secondName,pp.name firstName,p.program_class programClass,sum(r.hours) hours," +
+                "select r.employee,s.position submitterPosition,s.position_type submitterPositionType,s.`group` submitterGroup," +
+                "p.name secondName,pp.name firstName,p.program_class programClass,sum(round(r.hours,1)) hours," +
                 "group_concat(r.piece_count separator '、') pieceCount," +
                 "group_concat(r.piece_count separator '、') piece_count," +
                 "group_concat(r.remark separator '、') remark " +
                 "from timing_report r join timing_project p on p.id=r.project_id " +
                 "left join timing_project pp on pp.id=p.parent_id " +
                 "left join timing_submitter s on s.name=r.employee where 1=1",
-            " group by r.employee,s.position,s.`group`,p.id,p.name,pp.name order by r.employee,pp.name,p.name");
+            " group by r.employee,s.position,s.position_type,s.`group`,p.id,p.name,pp.name order by r.employee,pp.name,p.name");
     }
 
     public List<Map<String, Object>> reports(String employee, String start, String end) {
@@ -217,12 +223,22 @@ public class TimingRepository {
             employee,
             start,
             end,
-            "select r.*,r.piece_count pieceCount,s.position submitterPosition,s.`group` submitterGroup," +
+                "select r.*,round(r.hours,1) hours,r.piece_count pieceCount,s.position submitterPosition,s.position_type submitterPositionType,s.`group` submitterGroup," +
                 "p.name secondName,pp.name firstName,p.program_class programClass " +
                 "from timing_report r join timing_project p on p.id=r.project_id " +
                 "left join timing_project pp on pp.id=p.parent_id " +
                 "left join timing_submitter s on s.name=r.employee where 1=1",
             " order by r.start_time desc");
+    }
+
+    /** Count registrations covering any part of the business day, including overnight work. */
+    public List<Map<String, Object>> attendanceRegistrations(String start, String nextDay) {
+        return jdbc.queryForList(
+            "select trim(employee) employee," +
+                "sum(case when trim(coalesce(remark,''))=? then 0 else 1 end) reportCount," +
+                "sum(case when trim(coalesce(remark,''))=? then 1 else 0 end) voidedCount " +
+                "from timing_report where start_time < ? and end_time > ? group by trim(employee)",
+            "此条记录已被员工作废", "此条记录已被员工作废", nextDay, start);
     }
 
     private List<Map<String, Object>> queryReports(

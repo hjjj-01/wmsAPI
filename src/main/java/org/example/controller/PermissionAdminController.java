@@ -24,6 +24,9 @@ public class PermissionAdminController {
     private JdbcTemplate jdbcTemplate;
 
     @GetMapping("/roles")
+    /**
+     * GET /api/auth/admin/roles：按系统查询角色列表。
+     */
     public List<Map<String, Object>> roles(
             @RequestParam(required = false) String systemCode) {
         if (systemCode == null || systemCode.trim().isEmpty()) {
@@ -41,6 +44,9 @@ public class PermissionAdminController {
     }
 
     @GetMapping("/permissions")
+    /**
+     * GET /api/auth/admin/permissions：按系统查询权限列表。
+     */
     public List<Map<String, Object>> permissions(
             @RequestParam(required = false) String systemCode) {
         String columns = "SELECT id, permission_code, permission_name, "
@@ -57,6 +63,9 @@ public class PermissionAdminController {
     }
 
     @GetMapping("/user-roles")
+    /**
+     * GET /api/auth/admin/user-roles：查询用户已分配的角色 ID。
+     */
     public List<Integer> userRoles(@RequestParam Integer userId) {
         return jdbcTemplate.query(
                 "SELECT role_id FROM sys_user_role WHERE user_id = ?",
@@ -66,6 +75,9 @@ public class PermissionAdminController {
     }
 
     @GetMapping("/role-permissions")
+    /**
+     * GET /api/auth/admin/role-permissions：查询角色已分配的权限 ID。
+     */
     public List<Integer> rolePermissions(@RequestParam Integer roleId) {
         return jdbcTemplate.query(
                 "SELECT permission_id FROM sys_role_permission WHERE role_id = ?",
@@ -75,6 +87,9 @@ public class PermissionAdminController {
     }
 
     @PostMapping("/roles")
+    /**
+     * POST /api/auth/admin/roles：新增系统角色。
+     */
     public Map<String, Object> createRole(@RequestBody Map<String, Object> body) {
         jdbcTemplate.update(
                 "INSERT INTO sys_role(role_code, role_name, system_code, status) VALUES (?, ?, ?, 1)",
@@ -86,6 +101,9 @@ public class PermissionAdminController {
     }
 
     @PostMapping("/role-permissions")
+    /**
+     * POST /api/auth/admin/role-permissions：保存角色的权限分配关系。
+     */
     public Map<String, Object> saveRolePermissions(@RequestBody Map<String, Object> body) {
         Number roleId = (Number) body.get("roleId");
         List<?> permissionIds = (List<?>) body.get("permissionIds");
@@ -109,6 +127,9 @@ public class PermissionAdminController {
     }
 
     @PostMapping("/user-roles")
+    /**
+     * POST /api/auth/admin/user-roles：保存用户的角色分配关系。
+     */
     public Map<String, Object> saveUserRoles(@RequestBody Map<String, Object> body) {
         Number userId = (Number) body.get("userId");
         List<?> roleIds = (List<?>) body.get("roleIds");

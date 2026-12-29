@@ -19,6 +19,7 @@ public class StorageRecordController {
     @Autowired
     private StorageRecordService storageRecordService;
 
+    /** 接口说明：查询来源订单；HTTP：POST /api/storageRecord/getOriginOrder。 */
     @PostMapping("/getOriginOrder")
     public ResponseEntity<Map<String, Object>> getOriginOrder(@RequestBody StorageRecord storageRecord) {
         Map<String,Object> response = new HashMap<>();
@@ -34,6 +35,7 @@ public class StorageRecordController {
             return ResponseEntity.ok(response);
         }
     }
+    /** 接口说明：保存入库记录；HTTP：POST /api/storageRecord/storageRecordSave。 */
     @PostMapping("/storageRecordSave")
     public ResponseEntity<Map<String, Object>> storageRecordSave(@RequestBody StorageRecord storageRecord) {
         Map<String,Object> response = new HashMap<>();
@@ -49,6 +51,7 @@ public class StorageRecordController {
             return ResponseEntity.ok(response);
         }
     }
+    /** 接口说明：查询入库记录列表；HTTP：POST /api/storageRecord/storageRecordList。 */
     @PostMapping("/storageRecordList")
     public ResponseEntity<Map<String, Object>> storageRecordList(@RequestBody StorageRecord storageRecord) {
         Map<String,Object> response = new HashMap<>();
@@ -64,6 +67,7 @@ public class StorageRecordController {
             return ResponseEntity.ok(response);
         }
     }
+    /** 接口说明：保存移库记录；HTTP：POST /api/storageRecord/storageMoveSave。 */
     @PostMapping("/storageMoveSave")
     public ResponseEntity<Map<String, Object>> storageMoveSave(@RequestBody StorageRecord storageRecord) {
         Map<String,Object> response = new HashMap<>();
@@ -78,6 +82,7 @@ public class StorageRecordController {
             return ResponseEntity.ok(response);
         }
     }
+    /** 接口说明：获取有效令牌；HTTP：POST /api/storageRecord/getValidToken。 */
     @PostMapping("/getValidToken")
     public ResponseEntity<Map<String, Object>> getValidToken() {
         Map<String,Object> response = new HashMap<>();

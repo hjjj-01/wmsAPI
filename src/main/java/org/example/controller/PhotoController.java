@@ -32,6 +32,7 @@ public class PhotoController {
     private PhotoService photoService;
 
     // 接收前端 FormData 里的文件字段 "photo"
+    /** 接口说明：上传照片；HTTP：POST /photo/setPhoto。 */
     @PostMapping("/setPhoto")
     public ResponseEntity<Map<String, Object>> addPhoto(
             @RequestParam("photo") MultipartFile file,
@@ -57,6 +58,7 @@ public class PhotoController {
     }
 
     //得到图片
+    /** 接口说明：获取照片；HTTP：POST /photo/getPhoto。 */
     @PostMapping("/getPhoto")
     public ResponseEntity<Map<String, Object>> getPhoto(@RequestBody Map<String, Object> requestBody) {
         Map<String, Object> response = new HashMap<>();

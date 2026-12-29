@@ -21,6 +21,9 @@ public class AuthController {
     private PermissionService permissionService;
 
     @GetMapping("/me")
+    /**
+     * GET /api/auth/me：获取当前登录用户及其权限信息。
+     */
     public ResponseEntity<?> currentUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

@@ -26,6 +26,7 @@ public class RorderController {
     @Autowired
     private RordersService rordersService;
     //添加订单
+    /** 接口说明：新增维修订单；HTTP：POST /api/repair/setOrders。 */
     @PostMapping("/setOrders")
     public ResponseEntity<Map<String,Object>> addOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -53,6 +54,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：YY维修新增订单；HTTP：POST /api/repair/YY_setOrders。 */
     @PostMapping("/YY_setOrders")
     public ResponseEntity<Map<String,Object>> YY_addOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -80,6 +82,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：HC维修新增订单；HTTP：POST /api/repair/HC_setOrders。 */
     @PostMapping("/HC_setOrders")
     public ResponseEntity<Map<String,Object>> HC_addOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -108,6 +111,7 @@ public class RorderController {
         }
     }
    //查询订单
+    /** 接口说明：查询维修日志；HTTP：POST /api/repair/checkLogs。 */
     @PostMapping("/checkLogs")
     public ResponseEntity<Map<String,Object>> checkOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -131,6 +135,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：HC查询维修日志；HTTP：POST /api/repair/HC_checkLogs。 */
     @PostMapping("/HC_checkLogs")
     public ResponseEntity<Map<String,Object>> HC_checkOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -154,6 +159,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：YY查询维修日志；HTTP：POST /api/repair/YY_checkLogs。 */
     @PostMapping("/YY_checkLogs")
     public ResponseEntity<Map<String,Object>> YY_checkOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -177,6 +183,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：提交质检多装记录；HTTP：POST /api/repair/QCCommit/more。 */
     @PostMapping("/QCCommit/more")
     public ResponseEntity<Map<String,Object>> QCCommit_more(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -200,6 +207,7 @@ public class RorderController {
         }
 
     }
+    /** 接口说明：提交质检不良记录；HTTP：POST /api/repair/QCCommit/bad。 */
     @PostMapping("/QCCommit/bad")
     public ResponseEntity<Map<String,Object>> QCCommit_bad(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -224,6 +232,7 @@ public class RorderController {
 
     }
 
+    /** 接口说明：查询多装列表；HTTP：POST /api/repair/checkMoreList。 */
     @PostMapping("/checkMoreList")
     public ResponseEntity<Map<String,Object>> checkMoreList(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -247,6 +256,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：导出质检列表；HTTP：POST /api/repair/checkExportList。 */
     @PostMapping("/checkExportList")
     public ResponseEntity<Map<String,Object>> checkExportList(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -270,6 +280,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：查询多装明细；HTTP：POST /api/repair/checkMoreDetail。 */
     @PostMapping("/checkMoreDetail")
     public ResponseEntity<Map<String,Object>> checkMoreDetail(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -293,6 +304,7 @@ public class RorderController {
             return new ResponseEntity<>(response,HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：完成多装处理；HTTP：POST /api/repair/completeMore。 */
     @PostMapping("/completeMore")
     public ResponseEntity<Map<String,Object>> completeMore(@RequestBody List<Orders> orderslist){
         Map<String,Object> response = new HashMap<>();
@@ -314,6 +326,7 @@ public class RorderController {
         }
 
     }
+    /** 接口说明：完成多装删除；HTTP：POST /api/repair/completeDelMore。 */
     @PostMapping("/completeDelMore")
     public ResponseEntity<Map<String,Object>> completeDelMore(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -335,6 +348,7 @@ public class RorderController {
         }
 
     }
+    /** 接口说明：查询多装数据库视图；HTTP：POST /api/repair/checkMoreDbView。 */
     @PostMapping("/checkMoreDbView")
     public ResponseEntity<Map<String,Object>> checkMoreDbView(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -358,6 +372,7 @@ public class RorderController {
         }
 
     }
+    /** 接口说明：查询维修订单；HTTP：POST /api/repair/getRepairOrders。 */
     @PostMapping("/getRepairOrders")
     public ResponseEntity<Map<String,Object>> getRepairOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -380,6 +395,7 @@ public class RorderController {
         }
 
     }
+    /** 接口说明：提交不良订单；HTTP：POST /api/repair/commitBadOrders。 */
     @PostMapping("/commitBadOrders")
     public ResponseEntity<Map<String,Object>> commitBadOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -401,6 +417,7 @@ public class RorderController {
         }
 
     }
+    /** 接口说明：完成不良订单；HTTP：POST /api/repair/completeBadOrders。 */
     @PostMapping("/completeBadOrders")
     public ResponseEntity<Map<String,Object>> completeBadOrders(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();
@@ -421,6 +438,7 @@ public class RorderController {
         }
 
     }
+    /** 接口说明：查询不良订单视图；HTTP：POST /api/repair/checkBadOrdersView。 */
     @PostMapping("/checkBadOrdersView")
     public ResponseEntity<Map<String,Object>> checkBadOrdersView(@RequestBody Orders orders){
         Map<String,Object> response = new HashMap<>();

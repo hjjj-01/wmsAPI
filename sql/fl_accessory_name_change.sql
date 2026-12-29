@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS fl_accessory_name_change (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    fl_id INT NOT NULL,
+    fl_code VARCHAR(255) NOT NULL,
+    old_name VARCHAR(255) NULL,
+    old_color VARCHAR(255) NULL,
+    old_spec VARCHAR(255) NULL,
+    old_full_name VARCHAR(255) NULL,
+    new_name VARCHAR(255) NOT NULL,
+    new_color VARCHAR(255) NULL,
+    new_spec VARCHAR(255) NULL,
+    new_full_name VARCHAR(255) NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+    applicant_account VARCHAR(255) NOT NULL,
+    applicant_name VARCHAR(255) NOT NULL,
+    submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewer_account VARCHAR(255) NULL,
+    reviewer_name VARCHAR(255) NULL,
+    reviewed_at DATETIME NULL,
+    pending_fl_id INT GENERATED ALWAYS AS (CASE WHEN status = 'PENDING' THEN fl_id ELSE NULL END) STORED,
+    UNIQUE KEY uk_accessory_name_pending (pending_fl_id),
+    KEY idx_accessory_name_status (status, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -30,6 +30,9 @@ public class InterviewController {
     private InterviewService interviewService;
     //提交面试记录
     @PostMapping("/commitInterview")
+    /**
+     * POST /api/hr/commitInterview：提交求职者面试记录。
+     */
     public ResponseEntity<Map<String, Object>> commitInterview(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -53,6 +56,9 @@ public class InterviewController {
 
     }
     @PostMapping("/userLogin")
+    /**
+     * POST /api/hr/userLogin：验证招聘业务用户登录信息。
+     */
     public ResponseEntity<Map<String, Object>> userLogin(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -77,6 +83,9 @@ public class InterviewController {
     }
     //获取求职列表-未完成
     @PostMapping("/getCommitList")
+    /**
+     * POST /api/hr/getCommitList：查询尚未完成的求职面试列表。
+     */
     public ResponseEntity<Map<String, Object>> getCommitList(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -109,6 +118,9 @@ public class InterviewController {
     }
     //获取求职列表-已完成
     @PostMapping("/getCompleteList")
+    /**
+     * POST /api/hr/getCompleteList：查询已完成的求职面试列表。
+     */
     public ResponseEntity<Map<String, Object>> getCompleteList(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -141,6 +153,9 @@ public class InterviewController {
     }
     //得到未结束详细信息
     @PostMapping("/getDetailData")
+    /**
+     * POST /api/hr/getDetailData：查询未结束面试的详细信息。
+     */
     public ResponseEntity<Map<String, Object>> getDetailData(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -166,6 +181,9 @@ public class InterviewController {
     }
     //得到完成详细信息
     @PostMapping("/getCompleteDetailData")
+    /**
+     * POST /api/hr/getCompleteDetailData：查询已完成面试的详细信息。
+     */
     public ResponseEntity<Map<String, Object>> getCompleteDetailData(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -191,6 +209,9 @@ public class InterviewController {
     }
     //推送主管
     @PostMapping("/pushInterview")
+    /**
+     * POST /api/hr/pushInterview：将面试记录推送给主管处理。
+     */
     public ResponseEntity<Map<String, Object>> pushInterview(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -215,6 +236,9 @@ public class InterviewController {
     }
     //提交评语
     @PostMapping("/commitRemark")
+    /**
+     * POST /api/hr/commitRemark：提交面试评语。
+     */
     public ResponseEntity<Map<String, Object>> commitRemark(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -238,6 +262,9 @@ public class InterviewController {
     }
     //提交试岗结果
     @PostMapping("/commitProbation")
+    /**
+     * POST /api/hr/commitProbation：提交求职者试岗结果。
+     */
     public ResponseEntity<Map<String, Object>> commitProbation(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -260,6 +287,9 @@ public class InterviewController {
         }
     }
     @PostMapping("/startProbation")
+    /**
+     * POST /api/hr/startProbation：开始记录求职者试岗过程。
+     */
     public ResponseEntity<Map<String, Object>> startProbation(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -282,6 +312,9 @@ public class InterviewController {
         }
     }
     @PostMapping("/endProbation")
+    /**
+     * POST /api/hr/endProbation：结束求职者试岗过程记录。
+     */
     public ResponseEntity<Map<String, Object>> endProbation(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -304,6 +337,9 @@ public class InterviewController {
         }
     }
     @PostMapping("/outInterview")
+    /**
+     * POST /api/hr/outInterview：登记求职者退出面试。
+     */
     public ResponseEntity<Map<String, Object>> outInterview(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -326,6 +362,9 @@ public class InterviewController {
         }
     }
     @PostMapping("/checkAllRecord")
+    /**
+     * POST /api/hr/checkAllRecord：汇总查询求职者的全部面试记录状态。
+     */
     public ResponseEntity<Map<String, Object>> checkAllRecord(@RequestBody Interview interview) {
         Map<String, Object> response = new HashMap<>();
         try{
@@ -358,6 +397,9 @@ public class InterviewController {
     private RestTemplate restTemplate;
     //获取openid
     @PostMapping("/getOpenid")
+    /**
+     * POST /api/hr/getOpenid：使用微信登录凭证换取 OpenID。
+     */
     public Map<String, Object> getOpenid(@RequestBody Map<String, String> param) {
         String code = param.get("code");
         String url = "https://api.weixin.qq.com/sns/jscode2session?appid=" + appid + "&secret=" + secret

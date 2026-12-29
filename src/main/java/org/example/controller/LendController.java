@@ -19,6 +19,7 @@ import java.util.Map;
 @RequestMapping("/api/lend")
 public class LendController {
     @Autowired private LendService lendService;
+    /** 接口说明：借用物料；HTTP：POST /api/lend/borrow。 */
     @PostMapping("/borrow")
     public ResponseEntity<?> borrow(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();
@@ -34,6 +35,7 @@ public class LendController {
         }
     }
     //出库领用登记
+    /** 接口说明：出库借用物料；HTTP：POST /api/lend/outBorrow。 */
     @PostMapping("/outBorrow")
     public ResponseEntity<?> outBorrow(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();
@@ -49,6 +51,7 @@ public class LendController {
         }
     }
     //金霞
+    /** 接口说明：查询借用记录；HTTP：POST /api/lend/getRecordList。 */
     @PostMapping("/getRecordList")
     public ResponseEntity<?> getRecordList(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();
@@ -65,6 +68,7 @@ public class LendController {
         }
     }
     //出库领用登记
+    /** 接口说明：查询出库借用记录；HTTP：POST /api/lend/getOutRecordList。 */
     @PostMapping("/getOutRecordList")
     public ResponseEntity<?> getOutRecordList(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();
@@ -80,6 +84,7 @@ public class LendController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：归还借用物料；HTTP：POST /api/lend/return。 */
     @PostMapping("/return")
     public ResponseEntity<?> returnLend(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();
@@ -94,6 +99,7 @@ public class LendController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：归还出库借用物料；HTTP：POST /api/lend/outReturn。 */
     @PostMapping("/outReturn")
     public ResponseEntity<?> outReturn(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();
@@ -108,6 +114,7 @@ public class LendController {
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
     }
+    /** 接口说明：管理员查询借用记录；HTTP：POST /api/lend/admin/getRecordList。 */
     @PostMapping("/admin/getRecordList")
     public ResponseEntity<?> adminGetRecordList(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();
@@ -124,6 +131,7 @@ public class LendController {
         }
     }
     //出库主页面查询
+    /** 接口说明：管理员查询出库借用记录；HTTP：POST /api/lend/admin/getOutRecordList。 */
     @PostMapping("/admin/getOutRecordList")
     public ResponseEntity<?> adminGetOutRecordList(@RequestBody Lend lend){
         Map<String,Object> response = new HashMap<>();

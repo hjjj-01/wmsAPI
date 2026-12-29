@@ -2,6 +2,10 @@ package org.example.model;
 
 public class ExamPaper {
     private Integer id;
+    /** 所属仓库：1普达、2好春、3雅艺。题库本身不分仓库。 */
+    private Integer warehouseId;
+    /** 组卷所用部门：质检 / 打包 / 压包。 */
+    private String department;
     private String title;
     private Integer duration;
     private Integer totalScore;
@@ -14,6 +18,12 @@ public class ExamPaper {
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
+
+    public Integer getWarehouseId() { return warehouseId; }
+    public void setWarehouseId(Integer warehouseId) { this.warehouseId = warehouseId; }
+
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

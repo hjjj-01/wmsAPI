@@ -16,6 +16,18 @@ public class PermissionRepository {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    /** 按登录账号取显示名（nick_name）；账号不存在或未启用时返回 null。 */
+    public String findDisplayNameByUsername(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            return null;
+        }
+        List<String> names = jdbcTemplate.query(
+                "SELECT nick_name FROM user_table WHERE user_name = ? AND user_status = 1",
+                new Object[]{username.trim()},
+                (rs, rowNum) -> rs.getString("nick_name"));
+        return names.isEmpty() ? null : names.get(0);
+    }
+
     public Integer findActiveUserIdByUsername(String username) {
         String sql = "SELECT user_id "
                 + "FROM user_table "
